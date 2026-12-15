@@ -1,0 +1,151 @@
+{
+  "schema": "rust-anything/bridge@1",
+  "root": "../..",
+  "unit": "engine.py",
+  "language": "python",
+  "kind": "pyo3",
+  "crate_name": "correction-preview-rs",
+  "exports": [
+    {
+      "name": "correction_preview",
+      "file": "engine.py",
+      "line": 104,
+      "params": [
+        {
+          "name": "excerpt",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        },
+        {
+          "name": "edit",
+          "ts_type": "unknown",
+          "optional": false,
+          "rest": false
+        }
+      ],
+      "returns": "unknown",
+      "is_async": false,
+      "is_generator": false,
+      "type_params": [],
+      "uses_instanceof": false
+    }
+  ],
+  "classes": [],
+  "js_only": [
+    {
+      "name": "added_word_spans",
+      "file": "engine.py",
+      "line": 88,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "without_marks",
+      "file": "engine.py",
+      "line": 146,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "bartpho_tone",
+      "file": "engine.py",
+      "line": 161,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "spelling_context_allows",
+      "file": "engine.py",
+      "line": 165,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "looks_like_typo",
+      "file": "engine.py",
+      "line": 177,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "spelling_edits",
+      "file": "engine.py",
+      "line": 192,
+      "reason": "generator: returns a lazy iterator"
+    },
+    {
+      "name": "vit5_sentence",
+      "file": "engine.py",
+      "line": 223,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "missing_edits",
+      "file": "engine.py",
+      "line": 229,
+      "reason": "generator: returns a lazy iterator"
+    },
+    {
+      "name": "sentence_spans",
+      "file": "engine.py",
+      "line": 281,
+      "reason": "generator: returns a lazy iterator"
+    },
+    {
+      "name": "request_ollama",
+      "file": "engine.py",
+      "line": 298,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "local_models",
+      "file": "engine.py",
+      "line": 329,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "check_model",
+      "file": "engine.py",
+      "line": 338,
+      "reason": "returns nothing: the recording only compares return values, so a port that does nothing would pass"
+    },
+    {
+      "name": "scan_batch",
+      "file": "engine.py",
+      "line": 351,
+      "reason": "not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "segments",
+      "file": "engine.py",
+      "line": 433,
+      "reason": "generator: returns a lazy iterator"
+    },
+    {
+      "name": "relocate_edits",
+      "file": "engine.py",
+      "line": 459,
+      "reason": "generator: returns a lazy iterator"
+    },
+    {
+      "name": "Edit",
+      "file": "engine.py",
+      "line": 152,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "OllamaUnavailable",
+      "file": "engine.py",
+      "line": 293,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "NoRedirect",
+      "file": "engine.py",
+      "line": 322,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    },
+    {
+      "name": "Scanner",
+      "file": "engine.py",
+      "line": 520,
+      "reason": "class: not hot in the profiled run; `go` ports one function"
+    }
+  ]
+}

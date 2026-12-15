@@ -1,0 +1,48 @@
+{"id": "VN001", "text": "Đơn vị hoàn thành nhiêm vụ.", "edits": [{"kind": "chinh_ta", "original": "nhiêm", "suggestion": "nhiệm", "start": 18}]}
+{"id": "VN002", "text": "Nêu ý kiếng về vấn đề này.", "edits": [{"kind": "chinh_ta", "original": "kiếng", "suggestion": "kiến", "start": 6}]}
+{"id": "VN003", "text": "Họ làm việc nghiêm tút.", "edits": [{"kind": "chinh_ta", "original": "tút", "suggestion": "túc", "start": 19}]}
+{"id": "VN004", "text": "Các đơn vị bão đảm tiến độ.", "edits": [{"kind": "chinh_ta", "original": "bão", "suggestion": "bảo", "start": 11}]}
+{"id": "VN005", "text": "Họ đã bản với cơ quan về hồ sơ.", "edits": [{"kind": "chinh_ta", "original": "bản", "suggestion": "bàn", "start": 6}]}
+{"id": "VN006", "text": "Rà chinh tả văn bản.", "edits": [{"kind": "chinh_ta", "original": "chinh", "suggestion": "chính", "start": 3}]}
+{"id": "VN007", "text": "Đề nghị phói hợp chặt chẽ.", "edits": [{"kind": "chinh_ta", "original": "phói", "suggestion": "phối", "start": 8}]}
+{"id": "VN008", "text": "Cán bộ thực hiên nhiệm vụ.", "edits": [{"kind": "chinh_ta", "original": "hiên", "suggestion": "hiện", "start": 12}]}
+{"id": "VN009", "text": "Bảo đảm an toàng trong công tác.", "edits": [{"kind": "chinh_ta", "original": "toàng", "suggestion": "toàn", "start": 11}]}
+{"id": "VN010", "text": "Đơn vị đã gửi báo cáp.", "edits": [{"kind": "chinh_ta", "original": "cáp", "suggestion": "cáo", "start": 18}]}
+{"id": "VN011", "text": "Đây là một những vấn đề cần xử lý.", "edits": [{"kind": "thieu_tu", "original": "một những", "suggestion": "một trong những", "start": 7}]}
+{"id": "VN012", "text": "Đầu tư thành lập chức kinh tế.", "edits": [{"kind": "thieu_tu", "original": "thành lập chức kinh tế", "suggestion": "thành lập tổ chức kinh tế", "start": 7}]}
+{"id": "VN013", "text": "Thực hiện theo đúng cầu của cơ quan.", "edits": [{"kind": "thieu_tu", "original": "theo đúng cầu của", "suggestion": "theo đúng yêu cầu của", "start": 10}]}
+{"id": "VN014", "text": "Đơn vị chịu nhiệm trước cấp trên.", "edits": [{"kind": "thieu_tu", "original": "chịu nhiệm trước", "suggestion": "chịu trách nhiệm trước", "start": 7}]}
+{"id": "VN015", "text": "Họ chấp hành nghiêm quy của cơ quan.", "edits": [{"kind": "thieu_tu", "original": "chấp hành nghiêm quy của", "suggestion": "chấp hành nghiêm quy định của", "start": 3}]}
+{"id": "VN016", "text": "Họ hoàn thành nhiệm vụ theo đúng của cấp trên.", "edits": [{"kind": "thieu_tu", "original": "theo đúng của", "suggestion": "theo đúng yêu cầu của", "start": 23}]}
+{"id": "VN017", "text": "Đây là kết quả trình thực hiện nhiệm vụ.", "edits": [{"kind": "thieu_tu", "original": "kết quả trình", "suggestion": "kết quả quá trình", "start": 7}]}
+{"id": "VN018", "text": "Họ đã đã nộp hồ sơ.", "edits": [{"kind": "thua_tu", "original": "đã đã", "suggestion": "đã", "start": 3}]}
+{"id": "VN019", "text": "Đơn vị thực hiện thực hiện nhiệm vụ.", "edits": [{"kind": "thua_tu", "original": "thực hiện thực hiện", "suggestion": "thực hiện", "start": 7}]}
+{"id": "VN020", "text": "Cán bộ báo cáo báo cáo kết quả.", "edits": [{"kind": "thua_tu", "original": "báo cáo báo cáo", "suggestion": "báo cáo", "start": 7}]}
+{"id": "VN021", "text": "Họ triển khai triển khai công việc.", "edits": [{"kind": "thua_tu", "original": "triển khai triển khai", "suggestion": "triển khai", "start": 3}]}
+{"id": "VN022", "text": "Kết quả được kiểm tra kiểm tra định kỳ.", "edits": [{"kind": "thua_tu", "original": "kiểm tra kiểm tra", "suggestion": "kiểm tra", "start": 13}]}
+{"id": "VN023", "text": "Họ gửi hồ sơ hồ sơ đúng hạn.", "edits": [{"kind": "thua_tu", "original": "hồ sơ hồ sơ", "suggestion": "hồ sơ", "start": 7}]}
+{"id": "VN024", "text": "Cơ quan phối hợp phối hợp chặt chẽ.", "edits": [{"kind": "thua_tu", "original": "phối hợp phối hợp", "suggestion": "phối hợp", "start": 8}]}
+{"id": "VN025", "text": "Đơn vị hoàn thành nhiệm vụ.", "edits": []}
+{"id": "VN026", "text": "Câu 6. Các đơn vị phối hợp chặt chẽ.", "edits": []}
+{"id": "VN027", "text": "Bảo đảm tiến độ, chất lượng và hiệu quả.", "edits": []}
+{"id": "VN028", "text": "Phong trào lan đến nhà nhà.", "edits": []}
+{"id": "VN029", "text": "Công tác được duy trì ngày ngày.", "edits": []}
+{"id": "VN030", "text": "Họ không quản lý, điều hành; tham gia quản lý, điều hành theo quy định.", "edits": []}
+{"id": "VN031", "text": "Được thực hiện theo quy định của cơ quan.", "edits": []}
+{"id": "VN032", "text": "Không được tự ý thay đổi số liệu.", "edits": []}
+{"id": "VN033", "text": "Họ không nộp hồ sơ.", "edits": []}
+{"id": "VN034", "text": "Đầu tư kinh doanh có thành lập tổ chức kinh tế.", "edits": []}
+{"id": "VN035", "text": "Số hiệu 31-NQ/TW và mã AIoT.", "edits": []}
+{"id": "VN036", "text": "Lực lượng vũ trang nhân dân làm nòng cốt.", "edits": []}
+{"id": "VN037", "text": "B. Tập trung thực hiện nhiệm vụ.", "edits": []}
+{"id": "VN038", "text": "Mang giấy tờ làm thủ tục.", "edits": []}
+{"id": "VN039", "text": "Họ đã bàn với đơn vị về hồ sơ.", "edits": []}
+{"id": "VN040", "text": "Họ giữ gìn trật tự.", "edits": []}
+{"id": "VN041", "text": "Gián tiếp thông qua tổ chức nước ngoài.", "edits": []}
+{"id": "VN042", "text": "Từ ngày 01/3 đến ngày 05/3.", "edits": []}
+{"id": "VN043", "text": "Tổ chức, quản lý và điều hành công việc.", "edits": []}
+{"id": "VN044", "text": "Người người hưởng ứng phong trào.", "edits": []}
+{"id": "VN045", "text": "Cán bộ có trách nhiệm và nghĩa vụ theo quy định.", "edits": []}
+{"id": "VN046", "text": "Hồ sơ có 2 bản, mỗi bản 3 trang.", "edits": []}
+{"id": "VN047", "text": "Thực hiện nhiệm vụ; báo cáo kết quả.", "edits": []}
+{"id": "VN048", "text": "Không thêm thông tin ngoài văn bản.", "edits": []}

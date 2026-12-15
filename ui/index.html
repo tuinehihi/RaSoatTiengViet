@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="vi">
+  <!-- Khai b?o ti?ng Vi?t, ch?nh s?ch n?i dung v? t?i nguy?n WebView2. -->
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Rà soát tiếng Việt</title>
+    <link rel="stylesheet" href="styles.css" />
+    <script src="ui.js" defer></script>
+  </head>
+  <body>
+    <!-- Thanh ??u c?a s? v? n?t m? c?i ??t. -->
+    <header class="app-header">
+      <div class="brand">
+        <img class="brand-mark" src="logo.png" alt="" />Rà soát tiếng Việt
+      </div>
+      <button id="settings" class="button text" type="button">
+        <span aria-hidden="true">⚙</span> Cài đặt
+      </button>
+    </header>
+    <main>
+      <!-- Ch?n ngu?n v?n b?n v? theo d?i tr?ng th?i l??t r?. -->
+      <section class="workspace" aria-labelledby="workspace-title">
+        <h1 id="workspace-title">Kiểm tra văn bản</h1>
+        <div class="source-actions">
+          <button id="follow" class="button primary" type="button">
+            Theo dõi Word
+          </button>
+          <button id="pick" class="button outline" type="button">
+            Nạp tệp
+          </button>
+          <button id="pick-folder" class="button outline" type="button">
+            Nạp thư mục
+          </button>
+        </div>
+        <div class="source-status">
+          <span id="status-dot" class="status-dot" aria-hidden="true"></span>
+          <div class="source-body">
+            <p id="source" class="source-name" hidden></p>
+            <p id="status" role="status">Chọn nguồn để bắt đầu rà soát.</p>
+          </div>
+          <!-- C?c thao t?c d?nh cho ngu?n ?ang ???c theo d?i. -->
+          <div id="source-controls" class="source-controls" hidden>
+            <button id="retry" class="button text" type="button">Rà lại</button>
+            <button id="stop" class="button text" type="button">Dừng</button>
+          </div>
+        </div>
+        <p id="notes" class="notes" hidden></p>
+        <p id="ai-status" class="notes" hidden></p>
+        <p id="word-feedback" class="notes" role="status" aria-live="polite" aria-atomic="true" hidden></p>
+      </section>
+
+      <!-- Danh s?ch ?? xu?t, b? l?c v? th?ng b?o khi ch?a c? k?t qu?. -->
+      <section class="results" aria-labelledby="result-title">
+        <div class="results-heading">
+          <h2 id="result-title">Đề xuất <span id="total" hidden></span></h2>
+          <label for="filter" class="sr-only">Lọc theo loại lỗi</label>
+          <select id="filter" aria-label="Lọc theo loại lỗi" disabled>
+            <option value="">Tất cả</option>
+            <option value="chinh_ta">Chính tả</option>
+            <option value="thieu_tu">Thiếu từ</option>
+            <option value="thua_tu">Thừa từ</option>
+          </select>
+        </div>
+        <ul id="issue-list" class="issue-list"></ul>
+        <div id="empty" class="empty">
+          <span class="empty-icon" aria-hidden="true">✓</span>
+          <p id="empty-text">Đề xuất sửa sẽ xuất hiện ở đây.</p>
+        </div>
+      </section>
+      <!-- Th?ng b?o thao t?c d?nh cho tr?nh ??c m?n h?nh. -->
+      <p id="feedback" role="status" class="sr-only"></p>
+    </main>
+    <footer class="release-credit">Released by Song Nguyen</footer>
+
+    <!-- H?p c?i ??t m? h?nh v? c?c t?y ch?n ?ng d?ng. -->
+    <dialog id="preferences" aria-labelledby="settings-title">
+      <div class="dialog-heading">
+        <div class="settings-heading">
+          <h2 id="settings-title">Cài đặt</h2>
+          <button
+            id="app-info-toggle"
+            class="button text info-toggle"
+            type="button"
+            aria-label="Thông tin ứng dụng"
+            aria-expanded="false"
+            aria-controls="app-info"
+            title="Thông tin ứng dụng"
+          >
+            <span aria-hidden="true">i</span>
+          </button>
+        </div>
+        <form method="dialog">
+          <button class="button text" type="submit">Đóng</button>
+        </form>
+      </div>
+      <p id="app-info" class="app-info" hidden>
+        Ứng dụng được phát triển và thuộc quyền sở hữu bởi Ban KHQS, phòng Đào
+        tạo, Trường QSQK7
+      </p>
+      <div class="model-setting">
+        <!-- Ch?n m? h?nh cho l??t ki?m tra ch?nh t?. -->
+        <label for="spell_model">Mô hình chính tả</label>
+        <div class="model-options">
+          <select id="spell_model">
+            <option value="nom">Nôm ONNX INT8</option>
+            <option value="protonx">ProtonX TC v1.4</option>
+            <option value="bartpho">BARTpho tiếng Việt</option>
+            <option value="ollama">Ollama</option>
+          </select>
+        </div>
+      </div>
+      <div class="model-setting">
+        <!-- Ch?n c?ch ki?m tra t? thi?u b?ng Ollama ho?c ViT5. -->
+        <label for="missing_model">Mô hình tìm từ thiếu hoặc thừa</label>
+        <div class="model-options">
+          <select id="missing_model">
+            <option value="auto">Ưu tiên Ollama, dự phòng ViT5</option>
+            <option value="vit5">ViT5 Correction VLSP2026 (ngoại tuyến)</option>
+          </select>
+        </div>
+      </div>
+      <!-- Danh s?ch m? h?nh do Ollama cung c?p. -->
+      <div id="ollama-setting" class="model-setting">
+        <label for="model">Mô hình Ollama</label>
+        <div class="model-options">
+          <select id="model"></select>
+          <button id="refresh-models" class="button outline" type="button">
+            Làm mới
+          </button>
+        </div>
+        <p id="model-message" class="notes" hidden></p>
+      </div>
+      <label class="setting-row">
+        <span
+          ><strong>OCR PDF</strong
+          ><small>Đọc chữ từ trang PDF dạng ảnh bằng Tesseract.</small></span
+        >
+        <input id="ocr" type="checkbox" role="switch" />
+      </label>
+      <label class="setting-row">
+        <span
+          ><strong>Luôn nổi</strong
+          ><small>Giữ cửa sổ rà soát phía trên Word.</small></span
+        >
+        <input id="pin" type="checkbox" role="switch" />
+      </label>
+      <label class="setting-row">
+        <strong>Giao diện tối</strong>
+        <input id="dark_mode" type="checkbox" role="switch" />
+      </label>
+      <details id="dictionary-panel" class="dictionary-panel">
+        <summary>
+          <strong>Từ điển cá nhân</strong><small id="dictionary-status"></small>
+        </summary>
+        <p id="dictionary-feedback" class="notes" role="status" hidden></p>
+        <div id="dictionary-entries"></div>
+      </details>
+    </dialog>
+  </body>
+</html>

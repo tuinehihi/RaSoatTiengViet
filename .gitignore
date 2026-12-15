@@ -1,0 +1,23 @@
+# Môi trường và công cụ / Environments and tooling
+/.venv/
+/.claude/
+__pycache__/
+*.pyc
+
+# Dữ liệu chạy của ứng dụng / Runtime data written by the app
+/.webview/
+/logs/
+/LoiKhoiDong.log
+/TuDienCaNhan.sqlite3
+/TuDienCaNhan.settings.json
+
+# Sản phẩm build / Build outputs
+/RaSoatTiengViet*.exe
+/build/
+/dist/
+/installer/Output/
+
+# Tệp nặng tải lại được / Heavy third-party files (install separately)
+/models/tesseract/
+/wheels/
+*.log

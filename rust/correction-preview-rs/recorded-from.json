@@ -1,0 +1,27 @@
+{
+  "unit": "engine.py",
+  "files": 3,
+  "fingerprint": "4e1c36ba20c045b4",
+  "loosened": {
+    "float_tolerance": null,
+    "ignore_key_order": false,
+    "messages": false
+  },
+  "cases": 1089,
+  "cases_hash": "b4db7a6982863ea3",
+  "coverage": {
+    "lines": 457,
+    "reached": 113,
+    "files": [
+      {
+        "file": "engine.py",
+        "lines": 457,
+        "reached": 113,
+        "missed": "97, 119, 123, 129, 147, 162, 167-174, 179-188, 194-216, 218-219, 225, 230-236, 239-249, 251-261, 263-264, 266-277, 282-289, 299-302, 305-316, 318, 325, 330-333, 339-343, 345-347, 352-364, 367-429, 434-445, 447-455, 461-508, 510-516, 523, 528-539, 541-545, 548-550, 552-583, 585-592"
+      }
+    ]
+  },
+  "generated": 1089,
+  "dropped": 0,
+  "inapplicable": 0
+}

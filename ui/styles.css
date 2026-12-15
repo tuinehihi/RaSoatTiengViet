@@ -1,0 +1,601 @@
+/* B?ng m?u, ph?ng ch? v? c?c gi? tr? d?ng chung c?a giao di?n. */
+:root {
+  color-scheme: light;
+  --page: #f4f6f4;
+  --surface: #fff;
+  --ink: #182721;
+  --muted: #53645b;
+  --line: #dce4df;
+  --edge: #aebfb4;
+  --accent: #165a43;
+  --accent-hover: #0e4734;
+  --accent-ink: #fff;
+  --credit: #67746e;
+  --marker: #ffec91;
+  --marker-ink: #412e08;
+  --soft: #e7f2eb;
+  --danger: #963d38;
+  --danger-soft: #fff1ef;
+  --amber: #76531b;
+  --amber-soft: #f8f0dd;
+  --radius: 12px;
+  font:
+    14px/1.5 "Segoe UI",
+    system-ui,
+    sans-serif;
+  color: var(--ink);
+  background: var(--page);
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #111915;
+  --surface: #1a2520;
+  --ink: #e7f1eb;
+  --muted: #b1c2b7;
+  --line: #33483c;
+  --edge: #5e7869;
+  --accent: #9ce0be;
+  --accent-hover: #baf0d2;
+  --accent-ink: #14281d;
+  --soft: #273d32;
+  --danger: #ffb3aa;
+  --danger-soft: #472d2b;
+  --amber: #f4d28e;
+  --amber-soft: #46391f;
+  --credit: #9caba2a4;
+  --marker: #6a501d;
+  --marker-ink: #fff0b8;
+}
+/* Thi?t l?p n?n, tr?ng th?i ?i?u khi?n v? kh? n?ng truy c?p b?ng b?n ph?m. */
+* {
+  box-sizing: border-box;
+  scrollbar-color: var(--edge) transparent;
+  scrollbar-width: thin;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+button,
+select,
+input {
+  font: inherit;
+}
+button,
+select {
+  cursor: pointer;
+}
+button:focus-visible,
+select:focus-visible,
+input:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+button:disabled,
+select:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+/* ??u c?a s?, nh?n di?n ?ng d?ng v? b? c?c v?ng l?m vi?c. */
+.app-header {
+  min-height: 64px;
+  padding: 9px max(20px, calc((100% - 760px) / 2));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.brand-mark {
+  width: 42px;
+  height: 42px;
+  object-fit: contain;
+  flex: none;
+  border-radius: 50%;
+}
+main {
+  width: 100%;
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 26px 20px 24px;
+}
+.release-credit {
+  margin-top: auto;
+  padding: 0 13px 9px;
+  color: var(--credit);
+  font-size: 11px;
+  text-align: right;
+}
+.workspace,
+.results {
+  min-width: 0;
+}
+.workspace {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+h1,
+h2,
+p {
+  margin: 0;
+}
+h1 {
+  font-size: 29px;
+  font-weight: 650;
+  line-height: 1.25;
+}
+h2 {
+  font-size: 19px;
+  line-height: 1.4;
+  font-weight: 650;
+}
+.source-actions {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+/* C?c ki?u n?t d?ng cho thao t?c ch?nh, ph? v? thao t?c d?ng ch?. */
+.button {
+  min-height: 36px;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  font-weight: 600;
+  color: var(--ink);
+  background: transparent;
+  white-space: nowrap;
+}
+.primary {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: var(--accent);
+}
+.primary:hover {
+  background: var(--accent-hover);
+}
+.outline {
+  background: var(--surface);
+  border-color: var(--edge);
+}
+.outline:hover,
+.text:hover {
+  background: var(--page);
+}
+.button.text {
+  padding-inline: 8px;
+}
+/* Tr?ng th?i ngu?n ?ang ??c, ti?n ?? v? c?c n?t ?i?u khi?n l??t r?. */
+.source-status {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  border-top: 1px solid var(--line);
+  margin-top: 18px;
+  padding-top: 12px;
+}
+.status-dot {
+  width: 8px;
+  height: 8px;
+  margin-top: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: #8a9b91;
+}
+.status-dot.active {
+  background: #238354;
+}
+.status-dot.loading,
+.status-dot.waiting {
+  background: #a4732e;
+}
+.status-dot.error {
+  background: var(--danger);
+}
+.source-body {
+  flex: 1;
+  min-width: 0;
+}
+.source-name {
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+#status,
+.notes {
+  color: var(--muted);
+}
+.source-controls {
+  display: flex;
+  flex: none;
+  gap: 2px;
+}
+.source-controls .button {
+  min-height: 26px;
+  padding-block: 1px;
+}
+.notes {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  margin-top: 7px;
+}
+/* Ti?u ??, b? l?c v? danh s?ch ?? xu?t. */
+.results {
+  margin-top: 24px;
+}
+.results-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 11px;
+}
+#total {
+  margin-left: 5px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 500;
+}
+select {
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 7px;
+  min-height: 34px;
+  padding: 4px 8px;
+  max-width: 100%;
+}
+.issue-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.issue-list:not(:empty),
+.empty {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.issue {
+  padding: 13px 15px;
+}
+.issue + .issue {
+  border-top: 1px solid var(--line);
+}
+.issue-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+/* Nh?n lo?i l?i, t? g?c, c?ch s?a v? ph?n t? v?ng. */
+.issue-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.kind {
+  border-radius: 4px;
+  padding: 2px 6px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-weight: 600;
+}
+.kind.missing {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+.changes {
+  display: flex;
+  align-items: baseline;
+  gap: 6px 9px;
+  flex-wrap: wrap;
+  font-size: 16px;
+  margin: 3px 0 5px;
+  overflow-wrap: anywhere;
+}
+.original {
+  color: var(--danger);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+.suggestion {
+  color: var(--accent);
+  font-weight: 650;
+}
+.proposed-sentence {
+  margin: 5px 0 8px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+.changed-word {
+  padding: 1px 3px;
+  border-radius: 3px;
+  background: var(--marker);
+  color: var(--marker-ink);
+  font-weight: 650;
+}
+.arrow {
+  color: var(--muted);
+}
+.issue-top .button {
+  min-height: 30px;
+  padding-block: 3px;
+  color: var(--accent);
+}
+.issue-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex: none;
+}
+.confirm-issue {
+  white-space: nowrap;
+}
+@media (max-width: 495px) {
+  .issue-top {
+    flex-wrap: wrap;
+  }
+  .issue-actions {
+    margin-left: auto;
+  }
+}
+.issue-top .dismiss-issue {
+  min-width: 30px;
+  color: var(--muted);
+  font-size: 19px;
+  line-height: 1;
+}
+.issue-top .dismiss-issue:hover {
+  color: var(--danger);
+}
+/* V?ng xem ng? c?nh c?a m?t ?? xu?t. */
+.issue details {
+  color: var(--muted);
+  font-size: 13px;
+}
+.issue summary {
+  cursor: pointer;
+  width: fit-content;
+}
+.issue details p {
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.issue blockquote {
+  margin: 7px 0 0;
+  border-left: 2px solid var(--edge);
+  padding-left: 8px;
+  overflow-wrap: anywhere;
+}
+/* Khung th?ng b?o khi danh s?ch ch?a c? k?t qu?. */
+.empty {
+  min-height: 152px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 20px;
+  text-align: center;
+  gap: 8px;
+  color: var(--muted);
+}
+.empty-icon {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--soft);
+  color: var(--accent);
+  font-size: 18px;
+}
+/* H?p c?i ??t m? h?nh, OCR, lu?n n?i v? t? ?i?n. */
+dialog {
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px;
+  width: min(440px, calc(100% - 32px));
+  color: var(--ink);
+  background: var(--surface);
+}
+dialog::backdrop {
+  background: rgb(20 34 27 / 0.42);
+}
+:root[data-theme="dark"] dialog::backdrop {
+  background: rgb(0 0 0 / 0.58);
+}
+.dialog-heading,
+.setting-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+.settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.info-toggle {
+  display: grid;
+  place-items: center;
+  min-width: 30px;
+  min-height: 30px;
+  padding: 3px;
+  color: var(--muted);
+}
+.info-toggle span {
+  width: 16px;
+  height: 16px;
+  line-height: 14px;
+  border: 1px solid currentColor;
+  border-radius: 50%;
+  font-size: 11px;
+}
+.info-toggle[aria-expanded="true"] {
+  color: var(--accent);
+  background: var(--soft);
+}
+.app-info {
+  margin: 6px 0 12px;
+  padding: 9px 11px;
+  border-radius: 7px;
+  color: var(--ink);
+  background: var(--soft);
+}
+.setting-row {
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  cursor: pointer;
+}
+.setting-row small {
+  display: block;
+  color: var(--muted);
+  margin-top: 2px;
+  font-size: 13px;
+}
+.setting-row input {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  accent-color: var(--accent);
+}
+.model-setting {
+  padding: 0 0 12px;
+}
+.model-options {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin-top: 4px;
+}
+.model-options select {
+  min-width: 0;
+  flex: 1;
+}
+.changes[role="button"] {
+  cursor: pointer;
+}
+.changes[role="button"]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+.removed-word {
+  text-decoration: line-through;
+}
+.dictionary-panel {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.dictionary-panel summary {
+  cursor: pointer;
+}
+.dictionary-panel summary small {
+  display: block;
+  color: var(--muted);
+  margin: 2px 0 0 16px;
+}
+.dictionary-heading {
+  margin: 12px 0 4px;
+  font-size: 13px;
+}
+#dictionary-entries {
+  max-height: min(42vh, 340px);
+  overflow-y: auto;
+}
+.dictionary-entry {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--line);
+}
+.dictionary-entry > :last-child {
+  margin-left: auto;
+}
+.dictionary-word,
+.dictionary-input {
+  min-width: 0;
+  padding: 4px;
+}
+.dictionary-word {
+  border: 0;
+  background: transparent;
+  color: var(--accent);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.dictionary-word:hover {
+  background: var(--soft);
+}
+.dictionary-input {
+  width: 100%;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--edge);
+  border-radius: 4px;
+}
+/* ?i?u ch?nh kho?ng c?ch v? c? ch? khi c?a s? h?p. */
+@media (max-width: 535px) {
+  main {
+    padding: 16px 12px 24px;
+  }
+  .app-header {
+    padding-inline: 13px;
+    min-height: 54px;
+  }
+  .brand-mark {
+    width: 36px;
+    height: 36px;
+  }
+  .workspace {
+    padding: 15px 13px;
+  }
+  h1 {
+    font-size: 24px;
+  }
+  .results {
+    margin-top: 17px;
+  }
+  .issue {
+    padding-inline: 11px;
+  }
+}
+
+/* Navigation feedback and the last successfully selected issue. */
+#word-feedback:not([hidden]) { padding: 8px 10px; border-radius: 7px; background: var(--soft); color: var(--accent); }
+#word-feedback[data-status="error"] { background: var(--danger-soft); color: var(--danger); }
+#word-feedback[data-status="warning"], #word-feedback[data-status="pending"] { background: var(--amber-soft); color: var(--amber); }
+.issue-selected { box-shadow: inset 3px 0 var(--accent); background: var(--soft); }
+.issue-actions { flex-wrap: wrap; justify-content: flex-end; }
+.jump-issue { font-size: 12px; }

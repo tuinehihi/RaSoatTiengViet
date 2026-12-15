@@ -1,0 +1,6 @@
+# Phi?n b?n c? ??nh c?a c?c th? vi?n ??c PDF, ?i?u khi?n Word v? m? giao di?n.
+pypdf==7.2.0
+pywin32==312
+pypdfium2==5.15.2
+Pillow==13.0.0
+pywebview==6.2.1

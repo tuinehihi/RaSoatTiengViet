@@ -1,0 +1,12 @@
+{
+  "simulation": true,
+  "batches": 24,
+  "repeats": 3,
+  "detect_ms": 20,
+  "review_ms": 15,
+  "sequential_s": 0.8472631610000008,
+  "prefetch_s": 0.5044843240000318,
+  "speedup": 1.6794638023280726,
+  "latency_reduction_pct": 40.45718647738641,
+  "note": "Synthetic independent wait times only; not a model or Word benchmark."
+}

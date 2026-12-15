@@ -1,0 +1,174 @@
+"""Run installed spelling models outside the WebView2 process."""
+
+import ctypes
+from contextlib import suppress
+import json
+import os
+from queue import Empty, Queue
+import subprocess
+import sys
+from threading import Lock, Thread, Timer
+from time import monotonic
+from language.grammar_checks import LOG
+from checker.runtime_options import options
+
+
+BARTPHO_MODEL = "bartpho"
+SPELL_MODELS = {
+    "nom": ("Nôm ONNX INT8", "nom-onnx"),
+    "protonx": ("ProtonX TC v1.4", "protonx-tc-v1.4"),
+    BARTPHO_MODEL: ("BARTpho tiếng Việt", "bartpho"),
+    "ollama": ("Ollama", None),
+}
+VIT5_MODEL = "vit5"
+VIT5_LABEL = "ViT5 Correction VLSP2026"
+LOCAL_MODELS = {**SPELL_MODELS, VIT5_MODEL: (VIT5_LABEL, "vit5-vi-correction-VLSP2026-UNETI")}
+_spawn_lock = Lock()
+MODEL_IDLE_SECONDS = options().idle_seconds
+
+
+class LocalCorrector:
+    def __init__(self, app_dir, worker):
+        self.app_dir = app_dir
+        self.worker = worker
+        self.last_limits = {}
+        self.last_device = None
+        self.process = None
+        self.replies = None
+        self.lock = Lock()
+        self.idle_timer = None
+        self.idle_deadline = None
+        self.release_requested = False
+
+    def close(self):
+        with self.lock:
+            self.close_locked()
+
+    def close_locked(self):
+        if self.idle_timer is not None:
+            self.idle_timer.cancel()
+            self.idle_timer = None
+        self.idle_deadline = None
+        process, self.process = self.process, None
+        self.replies = None
+        if process is not None:
+            with suppress(OSError, subprocess.TimeoutExpired):
+                if process.poll() is None:
+                    process.kill()
+                process.stdin.close()
+                process.wait(timeout=5)
+
+    def release(self):
+        """Nhả RAM sau lô hiện tại khi người dùng dừng rà."""
+        with self.lock:
+            if self.idle_deadline is not None:
+                self.close_locked()
+            else:
+                self.release_requested = True
+
+    def schedule_idle_check(self, delay):
+        def expire():
+            with self.lock:
+                if self.idle_timer is not timer:
+                    return
+                self.idle_timer = None
+                if self.idle_deadline is not None:
+                    remaining = self.idle_deadline - monotonic()
+                    if remaining > 0:
+                        self.schedule_idle_check(remaining)
+                    else:
+                        self.close_locked()
+
+        timer = Timer(delay, expire)
+        timer.daemon = True
+        self.idle_timer = timer
+        timer.start()
+
+    def start(self):
+        python = self.app_dir / "runtime" / "python.exe"
+        if not python.is_file():
+            python = self.app_dir / ".venv" / "Scripts" / "python.exe"
+        if not python.is_file():
+            raise RuntimeError("Thiếu môi trường chạy mô hình cục bộ. Hãy dùng bộ cài hoặc xem Hướng dẫn.")
+        env = {**os.environ, "HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1"}
+        with _spawn_lock:
+            if getattr(sys, "frozen", False):
+                set_dll_dir = ctypes.windll.kernel32.SetDllDirectoryW
+                set_dll_dir(None)
+            try:
+                process = subprocess.Popen(
+                    [str(python), "-I", "-B", "-u", "-X", "utf8", str(self.worker)],
+                    cwd=self.app_dir, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                    stderr=subprocess.DEVNULL, encoding="utf-8", env=env,
+                    creationflags=subprocess.CREATE_NO_WINDOW,
+                )
+            finally:
+                if getattr(sys, "frozen", False):
+                    set_dll_dir(sys._MEIPASS)
+        self.process = process
+        self.replies = replies = Queue()
+
+        def read_replies():
+            with process.stdout:
+                for line in process.stdout:
+                    replies.put(line)
+            replies.put(None)
+
+        Thread(target=read_replies, daemon=True).start()
+
+    def correct(self, model, texts, cancelled):
+        self.last_limits = {}
+        label, folder = LOCAL_MODELS[model]
+        path = self.app_dir / "models" / folder
+        if not (path / "config.json").is_file():
+            raise RuntimeError(f"Không tìm thấy {label} trong models/{folder}.")
+        try:
+            with self.lock:
+                if cancelled.is_set():
+                    return None
+                if self.process is None or self.process.poll() is not None:
+                    self.close_locked()
+                    self.start()
+                self.idle_deadline = None
+                self.release_requested = False
+                self.process.stdin.write(json.dumps([model, str(path), texts], ensure_ascii=False) + "\n")
+                self.process.stdin.flush()
+                replies = self.replies
+            deadline = monotonic() + 120
+            while monotonic() < deadline:
+                try:
+                    line = replies.get(timeout=0.2)
+                except Empty:
+                    continue
+                if line is None:
+                    raise RuntimeError("Tiến trình mô hình đã thoát.")
+                reply = json.loads(line)
+                if "error" in reply:
+                    raise RuntimeError(reply["error"])
+                with self.lock:
+                    if self.replies is replies:
+                        if self.release_requested:
+                            self.close_locked()
+                        else:
+                            self.idle_deadline = monotonic() + MODEL_IDLE_SECONDS
+                            if self.idle_timer is None:
+                                self.schedule_idle_check(MODEL_IDLE_SECONDS)
+                device = reply.get("device")
+                if device in ("cpu", "cuda") and device != self.last_device:
+                    LOG.info("MODEL_DEVICE model=%s device=%s", model, device)
+                    self.last_device = device
+                # The worker sends counts only; no source content enters the log.
+                limits = reply.get("limits", {})
+                if isinstance(limits, dict):
+                    counts = [limits.get(key, 0) for key in ("input_limit", "output_limit")]
+                    if all(type(value) is int and value >= 0 for value in counts):
+                        self.last_limits = dict(zip(("input_limit", "output_limit"), counts))
+                    if any(self.last_limits.values()):
+                        LOG.warning("MODEL_TOKEN_LIMIT model=%s input_skipped=%s output_skipped=%s", model, *counts)
+                return reply["texts"]
+            raise RuntimeError("Mô hình chưa phản hồi sau 120 giây.")
+        except (OSError, ValueError, RuntimeError) as exc:
+            self.close()
+            if cancelled.is_set():
+                return None
+            raise RuntimeError(f"{label} gặp lỗi. {exc}") from exc

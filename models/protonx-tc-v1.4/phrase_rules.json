@@ -1,0 +1,1181 @@
+{
+  "about": "Fixed phrases for phrase_rules.py. Each phrase is matched on its letters without diacritics, so only the diacritics are restored. Groups with proper=true change only words that start with a capital letter. 'allow' lists other valid spellings with the same letters, which are never changed. A phrase object may add 'letters': 'name' (one misread letter in the first word, every word capitalized: Vịt Nam, ViệtNam -> Việt Nam) or 'label' (one wrong letter, at the start of a line before ':': H và tên: -> Họ và tên:), and 'label': true to change it only in that label position. 'misreads' lists exact OCR misreadings further off (Vật Nam -> Việt Nam), changed only in the phrase's 'letters' context. 'letters': 'word' fixes one word up to 2 letters off (same first letter, other words exact, not in 'not'): xây dực -> xây dựng. A group or phrase with 'after' (relation: bố đẻ, mẹ đẻ) is changed only after one of those words on the line or alone on its line. A '/' in a phrase (nơi thường trú/tạm trú) is put back before ':' when OCR dropped it. 'frame': true (the national motto) replaces one garbled hyphen-separated part when the other parts are right: Độc lập - Tuyền - Hạnh phúc -> Độc lập - Tự do - Hạnh phúc.",
+  "groups": [
+    {
+      "name": "header",
+      "phrases": [
+        "Cộng hòa xã hội chủ nghĩa Việt Nam",
+        {
+          "text": "Độc lập - Tự do - Hạnh phúc",
+          "frame": true
+        },
+        {
+          "text": "Việt Nam",
+          "letters": "name",
+          "misreads": [
+            "Vật Nam"
+          ]
+        },
+        "Đảng Cộng sản Việt Nam",
+        "Ủy ban nhân dân",
+        "Hội đồng nhân dân",
+        "Mặt trận Tổ quốc Việt Nam",
+        "Ngân hàng Nhà nước Việt Nam",
+        "Bảo hiểm xã hội",
+        "Bảo hiểm y tế",
+        "Công an nhân dân",
+        "Quân đội nhân dân Việt Nam"
+      ]
+    },
+    {
+      "name": "form_label",
+      "phrases": [
+        {
+          "text": "họ và tên",
+          "letters": "label"
+        },
+        {
+          "text": "họ tên",
+          "label": true
+        },
+        "ngày sinh",
+        "nơi sinh",
+        "ngày tháng năm sinh",
+        "giới tính",
+        "quốc tịch",
+        "dân tộc",
+        "tôn giáo",
+        "quê quán",
+        "nơi thường trú",
+        "nơi thường trú/tạm trú",
+        "nơi tạm trú",
+        "nơi ở hiện tại",
+        "nghề nghiệp",
+        "số điện thoại",
+        "điện thoại",
+        "địa chỉ",
+        {
+          "text": "chữ ký",
+          "allow": [
+            "Chư Kỵ"
+          ]
+        },
+        "ký tên",
+        "ghi rõ họ tên",
+        "ký và ghi rõ họ tên",
+        {
+          "text": "đóng dấu",
+          "allow": [
+            "Đông Đậu",
+            "Đồng Đậu",
+            "đông đầu"
+          ]
+        },
+        "giám đốc",
+        "phó giám đốc",
+        "chủ tịch",
+        "kế toán trưởng",
+        "người lập biểu",
+        "thủ trưởng đơn vị",
+        "người đại diện theo pháp luật",
+        "mã số thuế",
+        "mã số doanh nghiệp",
+        "căn cước công dân",
+        "chứng minh nhân dân",
+        "số định danh cá nhân",
+        "hộ chiếu",
+        "nơi cấp",
+        "số tài khoản",
+        "đơn vị tính",
+        "đơn giá",
+        "thành tiền",
+        {
+          "text": "số lượng",
+          "allow": [
+            "Sở Lương"
+          ]
+        },
+        "tổng cộng",
+        "thuế giá trị gia tăng"
+      ]
+    },
+    {
+      "name": "relation",
+      "after": [
+        "quan hệ"
+      ],
+      "phrases": [
+        "bố đẻ",
+        "mẹ đẻ",
+        "cha đẻ",
+        "con đẻ",
+        "bố nuôi",
+        "mẹ nuôi",
+        "cha nuôi",
+        "con nuôi",
+        "ông nội",
+        "bà nội",
+        "ông ngoại",
+        "bà ngoại",
+        "anh ruột",
+        "chị ruột",
+        "em ruột"
+      ]
+    },
+    {
+      "name": "company",
+      "phrases": [
+        "công ty",
+        "trách nhiệm hữu hạn",
+        "cổ phần",
+        "thương mại",
+        "dịch vụ",
+        "xuất nhập khẩu",
+        "đầu tư",
+        "phát triển",
+        {
+          "text": "xây dựng",
+          "letters": "word",
+          "not": [
+            "dan",
+            "dang",
+            "danh",
+            "dau",
+            "dinh",
+            "don",
+            "dong",
+            "dua",
+            "dun"
+          ]
+        },
+        "sản xuất",
+        "doanh nghiệp",
+        "chi nhánh",
+        "ngân hàng",
+        "tập đoàn",
+        "tổng công ty"
+      ]
+    },
+    {
+      "name": "place",
+      "proper": true,
+      "phrases": [
+        "Thành phố Hồ Chí Minh",
+        "Hồ Chí Minh",
+        "Hà Nội",
+        "Hải Phòng",
+        "Đà Nẵng",
+        "Cần Thơ",
+        "Sài Gòn",
+        "An Giang",
+        "Bà Rịa - Vũng Tàu",
+        "Bắc Giang",
+        "Bắc Kạn",
+        "Bạc Liêu",
+        "Bắc Ninh",
+        "Bến Tre",
+        "Bình Định",
+        "Bình Dương",
+        "Bình Phước",
+        "Bình Thuận",
+        "Cà Mau",
+        "Cao Bằng",
+        "Đắk Lắk",
+        "Đắk Nông",
+        "Điện Biên",
+        "Đồng Nai",
+        "Đồng Tháp",
+        "Gia Lai",
+        "Hà Giang",
+        "Hà Nam",
+        "Hà Tĩnh",
+        "Hải Dương",
+        "Hậu Giang",
+        "Hòa Bình",
+        "Hưng Yên",
+        "Khánh Hòa",
+        "Kiên Giang",
+        "Kon Tum",
+        "Lai Châu",
+        "Lâm Đồng",
+        "Lạng Sơn",
+        "Lào Cai",
+        "Long An",
+        "Nam Định",
+        "Nghệ An",
+        "Ninh Bình",
+        "Ninh Thuận",
+        "Phú Thọ",
+        "Phú Yên",
+        "Quảng Bình",
+        "Quảng Nam",
+        "Quảng Ngãi",
+        "Quảng Ninh",
+        "Quảng Trị",
+        "Sóc Trăng",
+        "Sơn La",
+        "Tây Ninh",
+        "Thái Bình",
+        "Thái Nguyên",
+        "Thanh Hóa",
+        "Thừa Thiên Huế",
+        "Tiền Giang",
+        "Trà Vinh",
+        "Tuyên Quang",
+        "Vĩnh Long",
+        "Vĩnh Phúc",
+        "Yên Bái"
+      ]
+    }
+  ],
+  "learned": {
+    "anh ruot": {
+      "spelling": "anh ruột",
+      "canonical_count": 41
+    },
+    "ba ngoai": {
+      "spelling": "bà ngoại",
+      "canonical_count": 76,
+      "allow": [
+        "ba ngoại"
+      ],
+      "allow_counts": [
+        3
+      ]
+    },
+    "ba noi": {
+      "spelling": "bà nội",
+      "canonical_count": 86,
+      "allow": [
+        "bà nói",
+        "bà nổi",
+        "ba nội",
+        "ba nơi",
+        "ba nối",
+        "bả nói"
+      ],
+      "allow_counts": [
+        19,
+        11,
+        7,
+        7,
+        5,
+        3
+      ]
+    },
+    "ba ria vung tau": {
+      "spelling": "bà rịa vũng tàu",
+      "canonical_count": 1208
+    },
+    "bac giang": {
+      "spelling": "bắc giang",
+      "canonical_count": 1477
+    },
+    "bac kan": {
+      "spelling": "bắc kạn",
+      "canonical_count": 847,
+      "allow": [
+        "bẳc kạn"
+      ],
+      "allow_counts": [
+        6
+      ]
+    },
+    "bac lieu": {
+      "spelling": "bạc liêu",
+      "canonical_count": 699,
+      "allow": [
+        "bắc liêu",
+        "bac liêu"
+      ],
+      "allow_counts": [
+        9,
+        6
+      ]
+    },
+    "bac ninh": {
+      "spelling": "bắc ninh",
+      "canonical_count": 1584
+    },
+    "bao hiem xa hoi": {
+      "spelling": "bảo hiểm xã hội",
+      "canonical_count": 3478
+    },
+    "bao hiem y te": {
+      "spelling": "bảo hiểm y tế",
+      "canonical_count": 2713
+    },
+    "ben tre": {
+      "spelling": "bến tre",
+      "canonical_count": 1472
+    },
+    "binh dinh": {
+      "spelling": "bình định",
+      "canonical_count": 1114
+    },
+    "binh duong": {
+      "spelling": "bình dương",
+      "canonical_count": 1591,
+      "allow": [
+        "bình đường"
+      ],
+      "allow_counts": [
+        14
+      ]
+    },
+    "binh phuoc": {
+      "spelling": "bình phước",
+      "canonical_count": 1178
+    },
+    "binh thuan": {
+      "spelling": "bình thuận",
+      "canonical_count": 1016
+    },
+    "bo de": {
+      "spelling": "bố đẻ",
+      "canonical_count": 24,
+      "allow": [
+        "bộ để",
+        "bộ đề",
+        "bồ đề",
+        "bố để",
+        "bỏ để",
+        "bổ đê",
+        "bổ để",
+        "bỏ đề",
+        "bờ để",
+        "bổ đề",
+        "bố đề",
+        "bờ đê",
+        "bò để",
+        "bỏ đế",
+        "bộ đế"
+      ],
+      "allow_counts": [
+        368,
+        88,
+        62,
+        41,
+        30,
+        29,
+        20,
+        17,
+        16,
+        14,
+        7,
+        6,
+        4,
+        3,
+        3
+      ]
+    },
+    "bo nuoi": {
+      "spelling": "bố nuôi",
+      "canonical_count": 15,
+      "allow": [
+        "bò nuôi"
+      ],
+      "allow_counts": [
+        3
+      ]
+    },
+    "ca mau": {
+      "spelling": "cà mau",
+      "canonical_count": 2805
+    },
+    "can cuoc cong dan": {
+      "spelling": "căn cước công dân",
+      "canonical_count": 781
+    },
+    "can tho": {
+      "spelling": "cần thơ",
+      "canonical_count": 3169
+    },
+    "cao bang": {
+      "spelling": "cao bằng",
+      "canonical_count": 1123
+    },
+    "cha de": {
+      "spelling": "cha đẻ",
+      "canonical_count": 131,
+      "allow": [
+        "cha để"
+      ],
+      "allow_counts": [
+        8
+      ]
+    },
+    "cha nuoi": {
+      "spelling": "cha nuôi",
+      "canonical_count": 68
+    },
+    "chi nhanh": {
+      "spelling": "chi nhánh",
+      "canonical_count": 5368
+    },
+    "chi ruot": {
+      "spelling": "chị ruột",
+      "canonical_count": 32
+    },
+    "chu ky": {
+      "spelling": "chữ ký",
+      "canonical_count": 2856,
+      "allow": [
+        "chu kỳ"
+      ],
+      "allow_counts": [
+        1131
+      ]
+    },
+    "chu tich": {
+      "spelling": "chủ tịch",
+      "canonical_count": 22072
+    },
+    "chung minh nhan dan": {
+      "spelling": "chứng minh nhân dân",
+      "canonical_count": 699
+    },
+    "co phan": {
+      "spelling": "cổ phần",
+      "canonical_count": 5732,
+      "allow": [
+        "có phần",
+        "có phản",
+        "có phân",
+        "cơ phản"
+      ],
+      "allow_counts": [
+        302,
+        149,
+        138,
+        67
+      ]
+    },
+    "con de": {
+      "spelling": "con đẻ",
+      "canonical_count": 135,
+      "allow": [
+        "còn để",
+        "con dê",
+        "còn đề",
+        "con để",
+        "con đê",
+        "cồn để",
+        "còn đe"
+      ],
+      "allow_counts": [
+        48,
+        33,
+        25,
+        24,
+        17,
+        8,
+        4
+      ]
+    },
+    "con nuoi": {
+      "spelling": "con nuôi",
+      "canonical_count": 883
+    },
+    "cong an nhan dan": {
+      "spelling": "công an nhân dân",
+      "canonical_count": 1823
+    },
+    "cong hoa xa hoi chu nghia viet nam": {
+      "spelling": "cộng hòa xã hội chủ nghĩa việt nam",
+      "canonical_count": 1197
+    },
+    "cong ty": {
+      "spelling": "công ty",
+      "canonical_count": 22865
+    },
+    "da nang": {
+      "spelling": "đà nẵng",
+      "canonical_count": 3834
+    },
+    "dak lak": {
+      "spelling": "đắk lắk",
+      "canonical_count": 938,
+      "allow": [
+        "đăk lăk"
+      ],
+      "allow_counts": [
+        62
+      ]
+    },
+    "dak nong": {
+      "spelling": "đắk nông",
+      "canonical_count": 555,
+      "allow": [
+        "đăk nông"
+      ],
+      "allow_counts": [
+        92
+      ]
+    },
+    "dan toc": {
+      "spelling": "dân tộc",
+      "canonical_count": 8112
+    },
+    "dang cong san viet nam": {
+      "spelling": "đảng cộng sản việt nam",
+      "canonical_count": 530
+    },
+    "dau tu": {
+      "spelling": "đầu tư",
+      "canonical_count": 44376,
+      "allow": [
+        "đầu từ"
+      ],
+      "allow_counts": [
+        859
+      ]
+    },
+    "dia chi": {
+      "spelling": "địa chỉ",
+      "canonical_count": 4537,
+      "allow": [
+        "địa chí"
+      ],
+      "allow_counts": [
+        29
+      ]
+    },
+    "dich vu": {
+      "spelling": "dịch vụ",
+      "canonical_count": 32776
+    },
+    "dien bien": {
+      "spelling": "điện biên",
+      "canonical_count": 1376
+    },
+    "dien thoai": {
+      "spelling": "điện thoại",
+      "canonical_count": 2120
+    },
+    "doanh nghiep": {
+      "spelling": "doanh nghiệp",
+      "canonical_count": 37977
+    },
+    "doc lap tu do hanh phuc": {
+      "spelling": "độc lập tự do hạnh phúc",
+      "canonical_count": 657
+    },
+    "don gia": {
+      "spelling": "đơn giá",
+      "canonical_count": 2887
+    },
+    "don vi tinh": {
+      "spelling": "đơn vị tính",
+      "canonical_count": 910,
+      "allow": [
+        "đơn vị tỉnh",
+        "đơn vị tinh"
+      ],
+      "allow_counts": [
+        42,
+        5
+      ]
+    },
+    "dong dau": {
+      "spelling": "đóng dấu",
+      "canonical_count": 1784,
+      "allow": [
+        "động đầu",
+        "đồng dầu",
+        "đồng đấu",
+        "động đấu",
+        "động dầu",
+        "đồng đầu",
+        "dòng đầu"
+      ],
+      "allow_counts": [
+        792,
+        178,
+        148,
+        145,
+        125,
+        31,
+        15
+      ]
+    },
+    "dong nai": {
+      "spelling": "đồng nai",
+      "canonical_count": 2101
+    },
+    "dong thap": {
+      "spelling": "đồng tháp",
+      "canonical_count": 2019
+    },
+    "em ruot": {
+      "spelling": "em ruột",
+      "canonical_count": 203
+    },
+    "ghi ro ho ten": {
+      "spelling": "ghi rõ họ tên",
+      "canonical_count": 633
+    },
+    "gia lai": {
+      "allow": [
+        "giá lại"
+      ],
+      "allow_counts": [
+        4
+      ]
+    },
+    "giam doc": {
+      "spelling": "giám đốc",
+      "canonical_count": 10209
+    },
+    "gioi tinh": {
+      "spelling": "giới tính",
+      "canonical_count": 714,
+      "allow": [
+        "giới tỉnh",
+        "giới tinh",
+        "giỏi tỉnh"
+      ],
+      "allow_counts": [
+        62,
+        16,
+        15
+      ]
+    },
+    "ha giang": {
+      "spelling": "hà giang",
+      "canonical_count": 969
+    },
+    "ha nam": {
+      "spelling": "hà nam",
+      "canonical_count": 1161
+    },
+    "ha noi": {
+      "spelling": "hà nội",
+      "canonical_count": 11150
+    },
+    "ha tinh": {
+      "spelling": "hà tĩnh",
+      "canonical_count": 1341
+    },
+    "hai duong": {
+      "spelling": "hải dương",
+      "canonical_count": 1204,
+      "allow": [
+        "hải đường"
+      ],
+      "allow_counts": [
+        13
+      ]
+    },
+    "hai phong": {
+      "spelling": "hải phòng",
+      "canonical_count": 2044
+    },
+    "hau giang": {
+      "spelling": "hậu giang",
+      "canonical_count": 1022
+    },
+    "ho chi minh": {
+      "spelling": "hồ chí minh",
+      "canonical_count": 4082
+    },
+    "ho chieu": {
+      "spelling": "hộ chiếu",
+      "canonical_count": 1562
+    },
+    "ho ten": {
+      "spelling": "họ tên",
+      "canonical_count": 804
+    },
+    "ho va ten": {
+      "spelling": "họ và tên",
+      "canonical_count": 738
+    },
+    "hoa binh": {
+      "spelling": "hòa bình",
+      "canonical_count": 1455
+    },
+    "hoi dong nhan dan": {
+      "spelling": "hội đồng nhân dân",
+      "canonical_count": 15594
+    },
+    "hung yen": {
+      "spelling": "hưng yên",
+      "canonical_count": 1408
+    },
+    "ke toan truong": {
+      "spelling": "kế toán trưởng",
+      "canonical_count": 577,
+      "allow": [
+        "kế toán trường"
+      ],
+      "allow_counts": [
+        5
+      ]
+    },
+    "khanh hoa": {
+      "spelling": "khánh hòa",
+      "canonical_count": 1662
+    },
+    "kien giang": {
+      "spelling": "kiên giang",
+      "canonical_count": 1162,
+      "allow": [
+        "kiến giang"
+      ],
+      "allow_counts": [
+        18
+      ]
+    },
+    "ky ten": {
+      "spelling": "ký tên",
+      "canonical_count": 787,
+      "allow": [
+        "kỷ tên"
+      ],
+      "allow_counts": [
+        7
+      ]
+    },
+    "ky va ghi ro ho ten": {
+      "spelling": "ký và ghi rõ họ tên",
+      "canonical_count": 79
+    },
+    "lai chau": {
+      "spelling": "lai châu",
+      "canonical_count": 1267
+    },
+    "lam dong": {
+      "spelling": "lâm đồng",
+      "canonical_count": 1823
+    },
+    "lang son": {
+      "spelling": "lạng sơn",
+      "canonical_count": 952
+    },
+    "lao cai": {
+      "spelling": "lào cai",
+      "canonical_count": 3027
+    },
+    "long an": {
+      "allow": [
+        "long ẩn"
+      ],
+      "allow_counts": [
+        3
+      ]
+    },
+    "ma so doanh nghiep": {
+      "spelling": "mã số doanh nghiệp",
+      "canonical_count": 199
+    },
+    "ma so thue": {
+      "spelling": "mã số thuế",
+      "canonical_count": 528
+    },
+    "mat tran to quoc viet nam": {
+      "spelling": "mặt trận tổ quốc việt nam",
+      "canonical_count": 699
+    },
+    "me de": {
+      "spelling": "mẹ đẻ",
+      "canonical_count": 209,
+      "allow": [
+        "mẹ để",
+        "mẽ để",
+        "mê để",
+        "me để"
+      ],
+      "allow_counts": [
+        29,
+        25,
+        6,
+        3
+      ]
+    },
+    "me nuoi": {
+      "spelling": "mẹ nuôi",
+      "canonical_count": 140
+    },
+    "nam dinh": {
+      "spelling": "nam định",
+      "canonical_count": 1087
+    },
+    "ngan hang": {
+      "spelling": "ngân hàng",
+      "canonical_count": 13933
+    },
+    "ngan hang nha nuoc viet nam": {
+      "spelling": "ngân hàng nhà nước việt nam",
+      "canonical_count": 1093
+    },
+    "ngay sinh": {
+      "spelling": "ngày sinh",
+      "canonical_count": 214
+    },
+    "ngay thang nam sinh": {
+      "spelling": "ngày tháng năm sinh",
+      "canonical_count": 43
+    },
+    "nghe an": {
+      "spelling": "nghệ an",
+      "canonical_count": 2224
+    },
+    "nghe nghiep": {
+      "spelling": "nghề nghiệp",
+      "canonical_count": 5759
+    },
+    "nguoi dai dien theo phap luat": {
+      "spelling": "người đại diện theo pháp luật",
+      "canonical_count": 577
+    },
+    "nguoi lap bieu": {
+      "spelling": "người lập biểu",
+      "canonical_count": 85
+    },
+    "ninh binh": {
+      "spelling": "ninh bình",
+      "canonical_count": 1244
+    },
+    "ninh thuan": {
+      "spelling": "ninh thuận",
+      "canonical_count": 1020
+    },
+    "noi cap": {
+      "spelling": "nơi cấp",
+      "canonical_count": 241,
+      "allow": [
+        "nối cáp",
+        "nối cấp",
+        "nối cập"
+      ],
+      "allow_counts": [
+        14,
+        9,
+        5
+      ]
+    },
+    "noi o hien tai": {
+      "spelling": "nơi ở hiện tại",
+      "canonical_count": 57
+    },
+    "noi sinh": {
+      "spelling": "nơi sinh",
+      "canonical_count": 262,
+      "allow": [
+        "nội sinh",
+        "nôi sinh"
+      ],
+      "allow_counts": [
+        39,
+        3
+      ]
+    },
+    "noi tam tru": {
+      "spelling": "nơi tạm trú",
+      "canonical_count": 42
+    },
+    "noi thuong tru": {
+      "spelling": "nơi thường trú",
+      "canonical_count": 197
+    },
+    "noi thuong tru tam tru": {
+      "spelling": "nơi thường trú tạm trú",
+      "canonical_count": 25
+    },
+    "ong ngoai": {
+      "spelling": "ông ngoại",
+      "canonical_count": 47,
+      "allow": [
+        "ông ngoài",
+        "ống ngoài"
+      ],
+      "allow_counts": [
+        5,
+        4
+      ]
+    },
+    "ong noi": {
+      "spelling": "ông nội",
+      "canonical_count": 136,
+      "allow": [
+        "ông nói",
+        "ông nổi",
+        "ống nội",
+        "ống nối",
+        "ông nối"
+      ],
+      "allow_counts": [
+        142,
+        77,
+        22,
+        15,
+        5
+      ]
+    },
+    "phat trien": {
+      "spelling": "phát triển",
+      "canonical_count": 37834
+    },
+    "pho giam doc": {
+      "spelling": "phó giám đốc",
+      "canonical_count": 1781
+    },
+    "phu tho": {
+      "spelling": "phú thọ",
+      "canonical_count": 1247
+    },
+    "phu yen": {
+      "spelling": "phú yên",
+      "canonical_count": 1466,
+      "allow": [
+        "phù yên"
+      ],
+      "allow_counts": [
+        63
+      ]
+    },
+    "quan doi nhan dan viet nam": {
+      "spelling": "quân đội nhân dân việt nam",
+      "canonical_count": 437
+    },
+    "quang binh": {
+      "spelling": "quảng bình",
+      "canonical_count": 1226,
+      "allow": [
+        "quang bình"
+      ],
+      "allow_counts": [
+        53
+      ]
+    },
+    "quang nam": {
+      "spelling": "quảng nam",
+      "canonical_count": 1376
+    },
+    "quang ngai": {
+      "spelling": "quảng ngãi",
+      "canonical_count": 1821,
+      "allow": [
+        "quàng ngãi"
+      ],
+      "allow_counts": [
+        10
+      ]
+    },
+    "quang ninh": {
+      "spelling": "quảng ninh",
+      "canonical_count": 1257
+    },
+    "quang tri": {
+      "spelling": "quảng trị",
+      "canonical_count": 1210,
+      "allow": [
+        "quang trị"
+      ],
+      "allow_counts": [
+        10
+      ]
+    },
+    "que quan": {
+      "spelling": "quê quán",
+      "canonical_count": 256
+    },
+    "quoc tich": {
+      "spelling": "quốc tịch",
+      "canonical_count": 1584
+    },
+    "sai gon": {
+      "spelling": "sài gòn",
+      "canonical_count": 966
+    },
+    "san xuat": {
+      "spelling": "sản xuất",
+      "canonical_count": 25510
+    },
+    "so dien thoai": {
+      "spelling": "số điện thoại",
+      "canonical_count": 615
+    },
+    "so dinh danh ca nhan": {
+      "spelling": "số định danh cá nhân",
+      "canonical_count": 211
+    },
+    "so luong": {
+      "spelling": "số lượng",
+      "canonical_count": 9113,
+      "allow": [
+        "số lương"
+      ],
+      "allow_counts": [
+        642
+      ]
+    },
+    "so tai khoan": {
+      "spelling": "số tài khoản",
+      "canonical_count": 154,
+      "allow": [
+        "sơ tại khoản",
+        "sổ tài khoản"
+      ],
+      "allow_counts": [
+        8,
+        4
+      ]
+    },
+    "soc trang": {
+      "spelling": "sóc trăng",
+      "canonical_count": 867
+    },
+    "son la": {
+      "spelling": "sơn la",
+      "canonical_count": 1382
+    },
+    "tap doan": {
+      "spelling": "tập đoàn",
+      "canonical_count": 2646
+    },
+    "tay ninh": {
+      "spelling": "tây ninh",
+      "canonical_count": 1790
+    },
+    "thai binh": {
+      "spelling": "thái bình",
+      "canonical_count": 2052
+    },
+    "thai nguyen": {
+      "spelling": "thái nguyên",
+      "canonical_count": 1604
+    },
+    "thanh hoa": {
+      "spelling": "thanh hóa",
+      "canonical_count": 2081,
+      "allow": [
+        "thạnh hòa",
+        "thạnh hóa",
+        "thanh hòa",
+        "thành hóa"
+      ],
+      "allow_counts": [
+        50,
+        49,
+        31,
+        14
+      ]
+    },
+    "thanh pho ho chi minh": {
+      "spelling": "thành phố hồ chí minh",
+      "canonical_count": 1712
+    },
+    "thanh tien": {
+      "spelling": "thành tiền",
+      "canonical_count": 91,
+      "allow": [
+        "thành tiến",
+        "thành tiên",
+        "thanh tiên",
+        "thánh tiên",
+        "thanh tiến",
+        "thạnh tiến"
+      ],
+      "allow_counts": [
+        14,
+        8,
+        4,
+        4,
+        4,
+        4
+      ]
+    },
+    "thu truong don vi": {
+      "spelling": "thủ trưởng đơn vị",
+      "canonical_count": 600
+    },
+    "thua thien hue": {
+      "spelling": "thừa thiên huế",
+      "canonical_count": 1181
+    },
+    "thue gia tri gia tang": {
+      "spelling": "thuế giá trị gia tăng",
+      "canonical_count": 761
+    },
+    "thuong mai": {
+      "spelling": "thương mại",
+      "canonical_count": 10560
+    },
+    "tien giang": {
+      "spelling": "tiền giang",
+      "canonical_count": 869
+    },
+    "ton giao": {
+      "spelling": "tôn giáo",
+      "canonical_count": 3291
+    },
+    "tong cong": {
+      "spelling": "tổng cộng",
+      "canonical_count": 801,
+      "allow": [
+        "tổng công",
+        "tống công",
+        "tông công"
+      ],
+      "allow_counts": [
+        1558,
+        8,
+        5
+      ]
+    },
+    "tong cong ty": {
+      "spelling": "tổng công ty",
+      "canonical_count": 2135
+    },
+    "tra vinh": {
+      "spelling": "trà vinh",
+      "canonical_count": 726
+    },
+    "trach nhiem huu han": {
+      "spelling": "trách nhiệm hữu hạn",
+      "canonical_count": 586
+    },
+    "tuyen quang": {
+      "spelling": "tuyên quang",
+      "canonical_count": 822
+    },
+    "uy ban nhan dan": {
+      "spelling": "ủy ban nhân dân",
+      "canonical_count": 36766
+    },
+    "viet nam": {
+      "spelling": "việt nam",
+      "canonical_count": 48144
+    },
+    "vinh long": {
+      "spelling": "vĩnh long",
+      "canonical_count": 1810
+    },
+    "vinh phuc": {
+      "spelling": "vĩnh phúc",
+      "canonical_count": 867
+    },
+    "xay dung": {
+      "spelling": "xây dựng",
+      "canonical_count": 51865
+    },
+    "xuat nhap khau": {
+      "spelling": "xuất nhập khẩu",
+      "canonical_count": 618
+    },
+    "yen bai": {
+      "spelling": "yên bái",
+      "canonical_count": 1109
+    }
+  },
+  "learned_from": {
+    "files": [
+      "data\\experiments\\forms-v1\\03_11_2025_ready_to_train.csv"
+    ],
+    "column": "corrected_text",
+    "min_count": 3,
+    "min_share": 0.005
+  }
+}

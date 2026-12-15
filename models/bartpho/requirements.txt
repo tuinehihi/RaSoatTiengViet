@@ -1,0 +1,7 @@
+# Runtime dependencies for bravend/bartpho-syllable-vi-spellcheck
+# (load with trust_remote_code=True). Tested with the pinned versions in the comments.
+torch>=2.1                # tested 2.9.0
+transformers>=4.40,<5     # tested 4.57.5 (BartphoTokenizer + MBart)
+sentencepiece>=0.1.99     # tested 0.2.1 (required by BartphoTokenizer)
+safetensors>=0.4          # tested 0.7.0
+huggingface_hub>=0.23     # tested 0.36.2
