@@ -10,7 +10,9 @@
     />
     <title>Rà soát tiếng Việt</title>
     <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="updater.css" />
     <script src="ui.js" defer></script>
+    <script src="updater.js" defer></script>
   </head>
   <body>
     <!-- Thanh ??u c?a s? v? n?t m? c?i ??t. -->
@@ -153,6 +155,28 @@
         <strong>Giao diện tối</strong>
         <input id="dark_mode" type="checkbox" role="switch" />
       </label>
+      <!-- Cập nhật từ GitHub Release / Update from GitHub Releases. -->
+      <section class="update-setting" aria-labelledby="update-title">
+        <div class="update-heading">
+          <span
+            ><strong id="update-title">Cập nhật</strong
+            ><small id="update-version"></small></span>
+          <div class="update-actions">
+            <button id="check-update" class="button outline" type="button">
+              Kiểm tra
+            </button>
+            <button id="start-update" class="button primary" type="button" hidden>
+              Cập nhật
+            </button>
+          </div>
+        </div>
+        <p id="update-message" class="notes" role="status" hidden></p>
+        <progress id="update-progress" max="1" value="0" hidden></progress>
+        <details id="update-notes-panel" class="update-notes" hidden>
+          <summary>Có gì mới</summary>
+          <p id="update-notes"></p>
+        </details>
+      </section>
       <details id="dictionary-panel" class="dictionary-panel">
         <summary>
           <strong>Từ điển cá nhân</strong><small id="dictionary-status"></small>

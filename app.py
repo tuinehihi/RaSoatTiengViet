@@ -6,12 +6,15 @@ from documents.library import FileSelection
 from time import sleep
 from documents.sources import APP_DIR
 from common.paths import RESOURCE_DIR as ASSET_DIR
+from updater.service import Updater
 
 class Desktop:
     def __init__(self, webview):
         self._webview = webview
         self._session = Session()
         self._window = None
+        # Cập nhật qua GitHub Release / Updates via GitHub Releases.
+        self._updater = Updater()
 
     def state(self, after=-1):
         return self._session.state(after)
@@ -84,6 +87,16 @@ class Desktop:
             win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE
             | win32con.SWP_NOOWNERZORDER | win32con.SWP_ASYNCWINDOWPOS,
         )
+
+    def update_state(self):
+        return self._updater.state()
+
+    def check_update(self):
+        return self._updater.check()
+
+    def start_update(self):
+        # Tải xong thì đóng cửa sổ để script thay tệp / Close the window once downloads finish so the script can swap files.
+        return self._updater.start(on_ready=lambda: self._window.destroy())
 
     def refresh_models(self):
         self._session.refresh_models()

@@ -23,6 +23,7 @@ analysis = Analysis(
     binaries=preview_binaries,
     datas=[(str(root / "ui"), "ui"), (str(icon), "assets"), (str(root / "data"), "data"),
            *[(str(root / name), str(Path(name).parent)) for name in worker_files],
+           (str(root / "updater" / "apply_update.ps1"), "updater"),
            *preview_data],
     hiddenimports=["webview.platforms.winforms", "webview.platforms.edgechromium"],
     excludes=[],
