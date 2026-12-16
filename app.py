@@ -133,9 +133,10 @@ def run():
     if initialize("edgechromium").renderer != "edgechromium":
         raise RuntimeError("Cần cài Microsoft Edge WebView2 Runtime để mở ứng dụng.")
     desktop = Desktop(webview)
+    # Mở với chiều rộng nhỏ nhất để đặt cạnh Word / Open at the minimum width to sit beside Word.
     desktop._window = webview.create_window(
         "Rà soát tiếng Việt", str(ASSET_DIR / "ui" / "index.html"),
-        js_api=desktop, width=825, height=700, min_size=(390, 470), background_color="#f4f6f4",
+        js_api=desktop, width=390, height=700, min_size=(390, 470), background_color="#f4f6f4",
     )
     desktop.refresh_models()
     try:
