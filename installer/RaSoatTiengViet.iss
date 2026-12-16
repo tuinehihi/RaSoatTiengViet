@@ -37,7 +37,9 @@ OutputDir=Output
 Compression=lzma2/fast
 LZMANumBlockThreads=4
 LZMAUseSeparateProcess=yes
-DiskSpanning=no
+; Vượt 4,2 GB nên tách thành setup.exe + các tệp .bin / Over 4.2 GB: split into setup.exe + .bin slices
+DiskSpanning=yes
+DiskSliceSize=max
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
