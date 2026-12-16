@@ -12,7 +12,8 @@ from app_session.issue_registry import IssueRegistry, navigation_result
 from app_session.issue_rows import row_key
 from app_session.session_ai import SessionAI
 from app_session.layout_pipeline import layout_loop
-from ai.spelling import SPELL_MODELS, VIT5_MODEL, LocalCorrector, make_corrector
+from ai import llamacpp
+from ai.spelling import SPELL_MODELS, VIT5_MODEL, LocalCorrector, default_spell_model, installed, make_corrector
 
 
 from common.paths import RESOURCE_DIR
@@ -64,19 +65,21 @@ class Session(SessionAI):
         self.phase = "idle"
         self.ai_message = ""
         self.ai_complete = False
-        self.model = DEFAULT_MODEL
-        self.models = (DEFAULT_MODEL,)
+        # Ưu tiên GGUF chạy bằng llama.cpp, không có thì dùng Ollama / Prefer llama.cpp GGUF, else Ollama.
+        self.model = llamacpp.default_model() or DEFAULT_MODEL
+        self.models = (self.model,)
         self.model_message = ""
         self.settings_path = corrections_path.with_suffix(".settings.json")
-        self.spell_model = "nom" if (APP_DIR / "models" / "nom-onnx" / "config.json").is_file() else "ollama"
+        self.spell_model = default_spell_model(APP_DIR)  # ProtonX → NRL → Nôm → Ollama
         self.missing_model = "auto"
         self.dark_mode = False
         try:
             saved = json.loads(self.settings_path.read_text(encoding="utf-8"))
             saved_spell = saved.get("spell_model") if isinstance(saved, dict) else saved
-            if saved_spell in SPELL_MODELS:
+            # Bỏ qua mô hình đã gỡ khỏi bộ cài / Ignore models no longer installed.
+            if saved_spell == "ollama" or saved_spell in SPELL_MODELS and installed(APP_DIR, saved_spell):
                 self.spell_model = saved_spell
-            if isinstance(saved, dict) and saved.get("missing_model") == VIT5_MODEL:
+            if isinstance(saved, dict) and saved.get("missing_model") == VIT5_MODEL and installed(APP_DIR, VIT5_MODEL):
                 self.missing_model = VIT5_MODEL
             if isinstance(saved, dict):
                 self.dark_mode = saved.get("dark_mode") is True

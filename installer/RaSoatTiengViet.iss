@@ -3,7 +3,7 @@
 #define AppExeName "RaSoatTiengViet.exe"
 #define WebViewInstaller "WebView2Setup.exe"
 #ifndef PackageVersion
-  #define PackageVersion "1.1.7"
+  #define PackageVersion "1.1.8"
 #endif
 
 ; Dùng đường dẫn mặc định khi biên dịch trong Inno Setup Compiler.
@@ -32,7 +32,7 @@ ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.17763
 SetupIconFile=..\assets\RaSoatTiengViet.ico
 UninstallDisplayIcon={app}\{#AppExeName}
-OutputBaseFilename=RaSoatTiengViet_setup_v0.5
+OutputBaseFilename=RaSoatTiengViet_setup_v0.6
 OutputDir=Output
 Compression=lzma2/fast
 LZMANumBlockThreads=4
@@ -47,8 +47,20 @@ RestartApplications=no
 Source: "{#AppBinary}"; DestDir: "{app}"; DestName: "{#AppExeName}"; Flags: ignoreversion
 Source: "..\docs\HuongDan.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RuntimeDir}\*"; DestDir: "{app}\runtime"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\models\*"; DestDir: "{app}\models"; Excludes: ".cache\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+; Chỉ các mô hình đang dùng / Only the models in use: ProtonX, NRL, Nôm, Tesseract, Qwen GGUF.
+Source: "..\models\protonx-tc-v1.4\*"; DestDir: "{app}\models\protonx-tc-v1.4"; Excludes: ".cache\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\models\nrl-spell-onnx\*"; DestDir: "{app}\models\nrl-spell-onnx"; Excludes: ".cache\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\models\nom-onnx\*"; DestDir: "{app}\models\nom-onnx"; Excludes: ".cache\*"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\models\tesseract\*"; DestDir: "{app}\models\tesseract"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\models\gguf\qwen3.5-4b-Q4_K_M.gguf"; DestDir: "{app}\models\gguf"; Flags: ignoreversion nocompression
+; llama.cpp: CPU + CUDA 12 (tự chọn GPU/CPU khi chạy) / CPU + CUDA 12, GPU or CPU picked at run time.
+Source: "..\tools\llama.cpp\*"; DestDir: "{app}\tools\llama.cpp"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#WebViewBinary}"; DestName: "{#WebViewInstaller}"; Flags: dontcopy nocompression
+
+; Gỡ mô hình cũ không còn dùng khi cài đè / Remove retired models when upgrading.
+[InstallDelete]
+Type: filesandordirs; Name: "{app}\models\bartpho"
+Type: filesandordirs; Name: "{app}\models\vit5-vi-correction-VLSP2026-UNETI"
 
 ; T?y ch?n t?o l?i t?t tr?n m?n h?nh n?n.
 [Tasks]

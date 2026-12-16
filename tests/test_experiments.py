@@ -93,3 +93,70 @@ class PrefilterTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FallbackTests(unittest.TestCase):
+    """Mặc định ProtonX, lỗi thì sang NRL rồi Nôm / ProtonX default, then NRL, then Nôm."""
+
+    class Inner:
+        def __init__(self, broken):
+            self.broken, self.calls, self.last_limits = broken, [], {}
+
+        def correct(self, model, texts, cancelled):
+            self.calls.append(model)
+            if model in self.broken:
+                raise RuntimeError("hỏng")
+            return [f"{model}:{text}" for text in texts]
+
+    def test_falls_back_in_order_and_remembers_failures(self):
+        from ai import spelling
+        inner = self.Inner({"protonx", "nrl"})
+        with mock.patch.object(spelling, "installed", return_value=True):
+            corrector = spelling.FallbackCorrector(None, inner)
+            self.assertEqual(corrector.correct("protonx", ["a"], Event()), ["nom:a"])
+            self.assertEqual(corrector.active, "nom")
+            corrector.correct("protonx", ["b"], Event())
+        self.assertEqual(inner.calls, ["protonx", "nrl", "nom", "nom"])
+
+    def test_default_model_order(self):
+        from ai import spelling
+        with mock.patch.object(spelling, "installed", side_effect=lambda _, name: name != "protonx"):
+            self.assertEqual(spelling.default_spell_model(None), "nrl")
+        with mock.patch.object(spelling, "installed", return_value=False):
+            self.assertEqual(spelling.default_spell_model(None), "ollama")
+
+    def test_parallel_defaults_to_two(self):
+        from checker.runtime_options import options
+        with mock.patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("RSV_SCAN_PARALLEL", None)
+            self.assertEqual(options().scan_parallel, 2)
+
+
+class LlamaDeviceTests(unittest.TestCase):
+    def test_gpu_failure_falls_back_to_cpu(self):
+        server = llamacpp.LlamaServer()
+        tried = []
+
+        def start(model, path, extra, gpu):
+            tried.append((extra[:2], gpu))
+            if gpu:
+                raise RuntimeError("GPU lỗi")
+
+        with mock.patch.object(llamacpp, "model_files", return_value={"llamacpp:q": "q.gguf"}), \
+             mock.patch.object(llamacpp, "gpu_available", return_value=True), \
+             mock.patch.dict(os.environ, {"RSV_LLAMACPP_ARGS": ""}), \
+             mock.patch.object(server, "_start_locked", side_effect=start):
+            server.ensure("llamacpp:q")
+        self.assertEqual(tried, [(["-ngl", "99"], True), (["-ngl", "0"], False)])
+        self.assertEqual(server.device, "cpu")
+
+    def test_gpu_env_points_at_cuda_backend(self):
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as folder:
+            (Path(folder) / "cuda_v12").mkdir()
+            (Path(folder) / "cuda_v12" / "ggml-cuda.dll").write_bytes(b"")
+            (Path(folder) / "llama-server.exe").write_bytes(b"")
+            with mock.patch.dict(os.environ, {"RSV_LLAMACPP_SERVER": str(Path(folder) / "llama-server.exe")}):
+                self.assertTrue(llamacpp.LlamaServer._env(True)["GGML_BACKEND_PATH"].endswith("ggml-cuda.dll"))
+                self.assertNotIn("GGML_BACKEND_PATH", llamacpp.LlamaServer._env(False))

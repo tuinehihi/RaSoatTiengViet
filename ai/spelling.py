@@ -15,13 +15,15 @@ from checker.runtime_options import options
 
 BARTPHO_MODEL = "bartpho"
 SPELL_MODELS = {
-    "nom": ("Nôm ONNX INT8", "nom-onnx"),
-    # Thử nghiệm: ViT5 sửa chính tả ONNX INT8 của NRL / Experimental NRL ViT5 spell model (ONNX INT8).
-    "nrl": ("NRL ViT5 ONNX INT8", "nrl-spell-onnx"),
     "protonx": ("ProtonX TC v1.4", "protonx-tc-v1.4"),
+    # ViT5 sửa chính tả ONNX INT8 của NRL / NRL ViT5 spell model (ONNX INT8).
+    "nrl": ("NRL ViT5 ONNX INT8", "nrl-spell-onnx"),
+    "nom": ("Nôm ONNX INT8", "nom-onnx"),
     BARTPHO_MODEL: ("BARTpho tiếng Việt", "bartpho"),
     "ollama": ("Ollama", None),
 }
+# Thứ tự mặc định và dự phòng / Default model first, then fallbacks in order.
+FALLBACK_ORDER = ("protonx", "nrl", "nom")
 VIT5_MODEL = "vit5"
 VIT5_LABEL = "ViT5 Correction VLSP2026"
 LOCAL_MODELS = {**SPELL_MODELS, VIT5_MODEL: (VIT5_LABEL, "vit5-vi-correction-VLSP2026-UNETI")}
@@ -213,7 +215,63 @@ class ParallelCorrector:
             worker.close()
 
 
+def installed(app_dir, model):
+    """Mô hình cục bộ đã có tệp chưa / Whether a local model's files are present."""
+    folder = LOCAL_MODELS.get(model, (None, None))[1]
+    return bool(folder) and (app_dir / "models" / folder / "config.json").is_file()
+
+
+def default_spell_model(app_dir):
+    """Mô hình đầu tiên có sẵn theo thứ tự dự phòng / First installed model in fallback order."""
+    return next((model for model in FALLBACK_ORDER if installed(app_dir, model)), "ollama")
+
+
+class FallbackCorrector:
+    """Lỗi thì chuyển sang mô hình dự phòng kế tiếp (ProtonX → NRL → Nôm).
+    On failure switch to the next fallback model (ProtonX → NRL → Nôm)."""
+
+    def __init__(self, app_dir, inner):
+        self.app_dir = app_dir
+        self.inner = inner
+        self.failed = set()  # mô hình đã lỗi trong phiên / models that failed this session
+        self.active = None
+
+    @property
+    def last_limits(self):
+        return self.inner.last_limits
+
+    def chain(self, model):
+        rest = [name for name in FALLBACK_ORDER if name != model]
+        return [model, *rest] if model in FALLBACK_ORDER else [model]
+
+    def correct(self, model, texts, cancelled):
+        candidates = [name for name in self.chain(model) if name not in self.failed]
+        error = None
+        for name in candidates or [model]:
+            if name != model and not installed(self.app_dir, name):
+                continue
+            try:
+                result = self.inner.correct(name, texts, cancelled)
+                self.active = name
+                return result
+            except RuntimeError as exc:
+                if cancelled.is_set():
+                    return None
+                LOG.warning("SPELL_FALLBACK model=%s error=%s", name, type(exc).__name__)
+                self.failed.add(name)
+                error = exc
+        raise error or RuntimeError("Không có mô hình chính tả nào dùng được.")
+
+    def release(self):
+        self.inner.release()
+
+    def close(self):
+        self.inner.close()
+
+
 def make_corrector(app_dir, worker):
-    """Một tiến trình, hoặc nhiều khi bật RSV_SCAN_PARALLEL / One process, or several with RSV_SCAN_PARALLEL."""
+    """Song song theo RSV_SCAN_PARALLEL (mặc định 2), có dự phòng mô hình.
+    Parallel per RSV_SCAN_PARALLEL (default 2), with model fallback."""
     count = options().scan_parallel
-    return ParallelCorrector(app_dir, worker, count) if count > 1 else LocalCorrector(app_dir, worker)
+    inner = ParallelCorrector(app_dir, worker, count) if count > 1 else LocalCorrector(app_dir, worker)
+    return FallbackCorrector(app_dir, inner)

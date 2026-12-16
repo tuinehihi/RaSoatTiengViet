@@ -21,3 +21,5 @@ __pycache__/
 /models/tesseract/
 /wheels/
 *.log
+/models/gguf/
+/tools/llama.cpp/

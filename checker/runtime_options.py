@@ -35,4 +35,4 @@ def options():
                    integer('RSV_OLLAMA_PARALLEL',1,1,2),
                    integer('RSV_TOKEN_BUDGET',1024,128,4096),
                    os.environ.get('RSV_PREFILTER','0') == '1',
-                   integer('RSV_SCAN_PARALLEL',1,1,3))
+                   integer('RSV_SCAN_PARALLEL',2,1,3))  # mặc định 2 tiến trình / default 2 workers

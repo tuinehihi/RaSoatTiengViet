@@ -109,11 +109,10 @@
         <label for="spell_model">Mô hình chính tả</label>
         <div class="model-options">
           <select id="spell_model">
-            <option value="nom">Nôm ONNX INT8</option>
+            <option value="protonx">ProtonX TC v1.4 (mặc định)</option>
             <option value="nrl">NRL ViT5 ONNX INT8</option>
-            <option value="protonx">ProtonX TC v1.4</option>
-            <option value="bartpho">BARTpho tiếng Việt</option>
-            <option value="ollama">Ollama</option>
+            <option value="nom">Nôm ONNX INT8</option>
+            <option value="ollama">Mô hình ngôn ngữ (LLM)</option>
           </select>
         </div>
       </div>
@@ -122,14 +121,13 @@
         <label for="missing_model">Mô hình tìm từ thiếu hoặc thừa</label>
         <div class="model-options">
           <select id="missing_model">
-            <option value="auto">Ưu tiên Ollama, dự phòng ViT5</option>
-            <option value="vit5">ViT5 Correction VLSP2026 (ngoại tuyến)</option>
+            <option value="auto">LLM bên dưới (tự chọn GPU/CPU)</option>
           </select>
         </div>
       </div>
       <!-- Danh s?ch m? h?nh do Ollama cung c?p. -->
       <div id="ollama-setting" class="model-setting">
-        <label for="model">Mô hình Ollama</label>
+        <label for="model">Mô hình ngôn ngữ (llama.cpp / Ollama)</label>
         <div class="model-options">
           <select id="model"></select>
           <button id="refresh-models" class="button outline" type="button">

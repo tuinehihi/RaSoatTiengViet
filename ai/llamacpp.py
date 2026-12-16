@@ -8,7 +8,7 @@ llama-server /v1/chat/completions, so the scanning code stays unchanged.
 Cấu hình / Configuration:
   RSV_LLAMACPP_SERVER  đường dẫn llama-server.exe (mặc định APP_DIR/tools/llama.cpp/llama-server.exe)
   RSV_LLAMACPP_MODELS  thư mục chứa *.gguf (mặc định APP_DIR/models/gguf)
-  RSV_LLAMACPP_ARGS    tham số thêm, ví dụ "-ngl 99" để dùng GPU / extra args, e.g. "-ngl 99" for GPU
+  RSV_LLAMACPP_ARGS    tham số thêm; có "-ngl" thì bỏ chế độ tự chọn GPU/CPU / extra args; "-ngl" overrides GPU/CPU auto
 """
 from pathlib import Path
 from threading import Lock
@@ -22,6 +22,7 @@ import time
 
 from common.paths import APP_DIR
 from checker.runtime_options import options
+from language.grammar_checks import LOG
 
 PREFIX = "llamacpp:"
 _NO_WINDOW = 0x08000000
@@ -39,6 +40,18 @@ def model_files():
         return {}
     return {PREFIX + path.stem: path for path in sorted(folder.glob("*.gguf"))
             if "embed" not in path.stem.lower() and "mmproj" not in path.stem.lower()}
+
+
+def default_model():
+    """Qwen3.5-4B nếu có, không thì GGUF đầu tiên / Qwen3.5-4B if present, else the first GGUF."""
+    names = list(model_files())
+    return next((name for name in names if "qwen3.5-4b" in name.lower()), names[0] if names else None)
+
+
+def gpu_available():
+    """Có driver NVIDIA và thư viện CUDA cạnh llama-server / NVIDIA driver plus bundled CUDA backend."""
+    driver = Path(os.environ.get("SystemRoot", r"C:\Windows")) / "System32" / "nvcuda.dll"
+    return driver.is_file() and any(server_path().parent.glob("cuda_v*/ggml-cuda.dll"))
 
 
 def is_llamacpp(model):
@@ -59,6 +72,7 @@ class LlamaServer:
         self.process = None
         self.model = None
         self.port = None
+        self.device = None
 
     def _call(self, path, payload=None, timeout=10):
         data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -76,34 +90,59 @@ class LlamaServer:
             path = model_files().get(model)
             if not path:
                 raise RuntimeError(f"Không thấy mô hình llama.cpp {model!r}.")
-            self.port = _free_port()
-            self.process = subprocess.Popen(
-                [str(server_path()), "-m", str(path), "--host", "127.0.0.1", "--port", str(self.port),
-                 "-c", "8192", "-t", str(options().cpu_threads), "-np", "1", "--no-webui",
-                 "--reasoning", "off", "--log-disable", *os.environ.get("RSV_LLAMACPP_ARGS", "").split()],
-                stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=_NO_WINDOW,
-                env=self._env(),
-            )
-            self.model = model
-            deadline = time.monotonic() + 180
-            while time.monotonic() < deadline:
-                if self.process.poll() is not None:
-                    raise RuntimeError("llama-server dừng khi nạp mô hình.")
+            extra = os.environ.get("RSV_LLAMACPP_ARGS", "").split()
+            # Tự chọn: thử GPU trước, lỗi thì chạy CPU / Adaptive: try GPU first, fall back to CPU.
+            if any(arg in extra for arg in ("-ngl", "--gpu-layers", "--n-gpu-layers")):
+                attempts = [("custom", [])]
+            elif gpu_available():
+                attempts = [("gpu", ["-ngl", "99"]), ("cpu", ["-ngl", "0"])]
+            else:
+                attempts = [("cpu", ["-ngl", "0"])]
+            for device, layers in attempts:
                 try:
-                    if self._call("/health", timeout=2).get("status") == "ok":
-                        return
-                except OSError:
-                    pass
-                time.sleep(0.5)
-            self.stop_locked()
-            raise RuntimeError("llama-server nạp mô hình quá lâu.")
+                    self._start_locked(model, path, [*layers, *extra], gpu=device != "cpu")
+                    LOG.info("LLAMACPP_DEVICE model=%s device=%s", model, device)
+                    self.device = device
+                    return
+                except RuntimeError as exc:
+                    error = exc
+                    LOG.warning("LLAMACPP_START_FAILED device=%s error=%s", device, exc)
+            raise error
+
+    def _start_locked(self, model, path, extra, gpu):
+        self.port = _free_port()
+        self.process = subprocess.Popen(
+            [str(server_path()), "-m", str(path), "--host", "127.0.0.1", "--port", str(self.port),
+             "-c", "8192", "-t", str(options().cpu_threads), "-np", "1", "--no-webui",
+             "--reasoning", "off", "--log-disable", *extra],
+            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=_NO_WINDOW,
+            env=self._env(gpu),
+        )
+        self.model = model
+        deadline = time.monotonic() + 180
+        while time.monotonic() < deadline:
+            if self.process.poll() is not None:
+                self.stop_locked()
+                raise RuntimeError("llama-server dừng khi nạp mô hình.")
+            try:
+                if self._call("/health", timeout=2).get("status") == "ok":
+                    return
+            except OSError:
+                pass
+            time.sleep(0.5)
+        self.stop_locked()
+        raise RuntimeError("llama-server nạp mô hình quá lâu.")
 
     @staticmethod
-    def _env():
-        # Thư mục CUDA cạnh llama-server (bố cục Ollama) để nạp được GPU / CUDA folders beside llama-server (Ollama layout).
-        folder = server_path().parent
-        extra = [str(path) for path in sorted(folder.glob("cuda_v*")) if path.is_dir()]
-        return {**os.environ, "PATH": os.pathsep.join([*extra, os.environ.get("PATH", "")])}
+    def _env(gpu):
+        # GPU: chỉ rõ ggml-cuda.dll, vì llama-server không tự dò thư mục con cuda_v*.
+        # GPU: point at ggml-cuda.dll; llama-server does not scan the cuda_v* subfolders itself.
+        env = {key: value for key, value in os.environ.items() if key != "GGML_BACKEND_PATH"}
+        backend = next(iter(sorted(server_path().parent.glob("cuda_v*/ggml-cuda.dll"))), None)
+        if gpu and backend:
+            env["GGML_BACKEND_PATH"] = str(backend)
+            env["PATH"] = os.pathsep.join([str(backend.parent), os.environ.get("PATH", "")])
+        return env
 
     def generate(self, payload, timeout):
         """Nhận payload /api/generate của Ollama, trả dạng Ollama / Ollama-shaped in and out."""

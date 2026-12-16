@@ -138,7 +138,10 @@ class SessionAI:
                         return
                     self.model_rows[stage] = list(rows)
                     self.refresh_context(document)
-                    message = completion if done >= total else f"{label} đang rà {done}/{total}"
+                    # Hiện tên mô hình dự phòng nếu đã chuyển / Show the fallback model once switched.
+                    active = getattr(self.corrector, "active", None) if local_spelling else None
+                    name = f"{SPELL_MODELS[active][0]} (dự phòng)" if active not in (None, model) else label
+                    message = completion if done >= total else f"{name} đang rà {done}/{total}"
                     self.model_progress[stage] = (done >= total, message, "")
                     self.update_progress()
                     # Live layout follows incremental results. File layout waits for both AI stages.
