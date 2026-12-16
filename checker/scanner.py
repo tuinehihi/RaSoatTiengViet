@@ -30,6 +30,11 @@ class Scanner:
                 self.sentences.move_to_end(key)
                 results[sentence] = self.sentences[key]
         pending = [sentence for sentence in unique if sentence not in results]
+        if pending and options().prefilter and model != "vit5":
+            # Lọc trước: câu không có âm tiết đáng ngờ giữ nguyên / Prefilter: clean sentences stay unchanged.
+            from language.syllables import suspicious
+            results.update((sentence, sentence) for sentence in pending if not suspicious(sentence))
+            pending = [sentence for sentence in pending if sentence not in results]
         if pending:
             corrected = corrector.correct(model, pending, cancelled)
             if corrected is None:

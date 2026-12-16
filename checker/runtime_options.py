@@ -18,6 +18,9 @@ class Options:
     strict_spelling: bool
     ollama_parallel: int
     token_budget: int
+    # Thử nghiệm, mặc định tắt / Experimental, off by default.
+    prefilter: bool
+    scan_parallel: int
 
 def options():
     # Two local workers can coexist; avoid oversubscribing office CPUs.
@@ -30,4 +33,6 @@ def options():
                    integer('RSV_IDLE_SECONDS',45,5,600),
                    os.environ.get('RSV_STRICT_SPELL','0') == '1',
                    integer('RSV_OLLAMA_PARALLEL',1,1,2),
-                   integer('RSV_TOKEN_BUDGET',1024,128,4096))
+                   integer('RSV_TOKEN_BUDGET',1024,128,4096),
+                   os.environ.get('RSV_PREFILTER','0') == '1',
+                   integer('RSV_SCAN_PARALLEL',1,1,3))

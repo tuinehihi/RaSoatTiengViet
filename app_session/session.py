@@ -12,7 +12,7 @@ from app_session.issue_registry import IssueRegistry, navigation_result
 from app_session.issue_rows import row_key
 from app_session.session_ai import SessionAI
 from app_session.layout_pipeline import layout_loop
-from ai.spelling import SPELL_MODELS, VIT5_MODEL, LocalCorrector
+from ai.spelling import SPELL_MODELS, VIT5_MODEL, LocalCorrector, make_corrector
 
 
 from common.paths import RESOURCE_DIR
@@ -48,7 +48,7 @@ class Session(SessionAI):
         self.cancel_ai = Event()
         self.scanner = Scanner()
         self.spell_scanner = Scanner()
-        self.corrector = LocalCorrector(APP_DIR, WORKER)
+        self.corrector = make_corrector(APP_DIR, WORKER)  # song song khi bật RSV_SCAN_PARALLEL / parallel with RSV_SCAN_PARALLEL
         self.missing_corrector = LocalCorrector(APP_DIR, WORKER)
         self.corrections = Corrections(corrections_path)
         self.tracked = {}

@@ -16,6 +16,8 @@ from checker.runtime_options import options
 BARTPHO_MODEL = "bartpho"
 SPELL_MODELS = {
     "nom": ("Nôm ONNX INT8", "nom-onnx"),
+    # Thử nghiệm: ViT5 sửa chính tả ONNX INT8 của NRL / Experimental NRL ViT5 spell model (ONNX INT8).
+    "nrl": ("NRL ViT5 ONNX INT8", "nrl-spell-onnx"),
     "protonx": ("ProtonX TC v1.4", "protonx-tc-v1.4"),
     BARTPHO_MODEL: ("BARTpho tiếng Việt", "bartpho"),
     "ollama": ("Ollama", None),
@@ -172,3 +174,46 @@ class LocalCorrector:
             if cancelled.is_set():
                 return None
             raise RuntimeError(f"{label} gặp lỗi. {exc}") from exc
+
+
+class ParallelCorrector:
+    """Chia câu cho nhiều tiến trình mô hình chạy song song (thử nghiệm, RSV_SCAN_PARALLEL).
+    Split sentences across several model processes running in parallel (experimental, RSV_SCAN_PARALLEL)."""
+
+    def __init__(self, app_dir, worker, count):
+        self.workers = [LocalCorrector(app_dir, worker) for _ in range(count)]
+        self.last_limits = {}
+
+    def correct(self, model, texts, cancelled):
+        from concurrent.futures import ThreadPoolExecutor
+
+        if len(texts) < 2:
+            result = self.workers[0].correct(model, texts, cancelled)
+            self.last_limits = self.workers[0].last_limits
+            return result
+        # Chia liên tiếp để giữ thứ tự / Contiguous chunks keep the order.
+        count = min(len(self.workers), len(texts))
+        size = -(-len(texts) // count)
+        chunks = [texts[start:start + size] for start in range(0, len(texts), size)]
+        with ThreadPoolExecutor(len(chunks)) as pool:
+            parts = list(pool.map(lambda pair: pair[0].correct(model, pair[1], cancelled),
+                                  zip(self.workers, chunks)))
+        self.last_limits = {key: sum(worker.last_limits.get(key, 0) for worker in self.workers[:len(chunks)])
+                            for key in ("input_limit", "output_limit")}
+        if any(part is None for part in parts):
+            return None
+        return [text for part in parts for text in part]
+
+    def release(self):
+        for worker in self.workers:
+            worker.release()
+
+    def close(self):
+        for worker in self.workers:
+            worker.close()
+
+
+def make_corrector(app_dir, worker):
+    """Một tiến trình, hoặc nhiều khi bật RSV_SCAN_PARALLEL / One process, or several with RSV_SCAN_PARALLEL."""
+    count = options().scan_parallel
+    return ParallelCorrector(app_dir, worker, count) if count > 1 else LocalCorrector(app_dir, worker)

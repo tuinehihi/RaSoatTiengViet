@@ -47,6 +47,7 @@ from checker.engine_edits import (
     sentence_spans
 )
 
+from ai import llamacpp
 _GENERATE_GATE = BoundedSemaphore(options().ollama_parallel)
 
 class OllamaUnavailable(RuntimeError):
@@ -54,6 +55,10 @@ class OllamaUnavailable(RuntimeError):
 
 def request_ollama(endpoint, payload=None, timeout=8):
     """Send a local-only HTTP request to Ollama."""
+    # Mô hình llama.cpp đi đường riêng / llama.cpp models take their own route.
+    if endpoint == "/api/generate" and llamacpp.is_llamacpp((payload or {}).get("model")):
+        with _GENERATE_GATE:
+            return llamacpp.SERVER.generate(payload, timeout)
     data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = Request(
         "http://127.0.0.1:11434" + endpoint, data=data,
@@ -81,13 +86,25 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 def local_models():
-    return tuple(
-        item["name"] for item in request_ollama("/api/tags").get("models", [])
+    # GGUF chạy bằng llama.cpp không cần Ollama / llama.cpp GGUF models work without Ollama.
+    extra = tuple(llamacpp.model_files())
+    try:
+        tags = request_ollama("/api/tags").get("models", [])
+    except OllamaUnavailable:
+        if extra:
+            return extra
+        raise
+    return extra + tuple(
+        item["name"] for item in tags
         if isinstance(item.get("name"), str) and "cloud" not in item["name"].lower()
         and "embed" not in item["name"].lower()
     )
 
 def check_model(name):
+    if llamacpp.is_llamacpp(name):
+        if name not in llamacpp.model_files():
+            raise OllamaUnavailable(f"Chưa thấy mô hình llama.cpp {name!r}.")
+        return
     if name not in local_models():
         raise OllamaUnavailable(f"Chưa thấy mô hình cục bộ {name!r}. Để cài, chạy ollama pull {DEFAULT_MODEL}.")
     info = request_ollama("/api/show", {"model": name})

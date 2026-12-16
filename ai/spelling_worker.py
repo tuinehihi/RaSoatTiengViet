@@ -107,7 +107,7 @@ def load(backend, path):
             path, local_files_only=True, use_safetensors=True,
         ).eval()
         prefix, beams, max_input = "", 1, 1024
-    elif backend == "nom":
+    elif backend in ("nom", "nrl"):  # mô hình ONNX seq2seq / ONNX seq2seq models
         from onnxruntime import SessionOptions
         from optimum.onnxruntime import ORTModelForSeq2SeqLM
 
@@ -132,7 +132,7 @@ def load(backend, path):
 
     # Keep ONNX on CPU; CUDA is explicit opt-in for PyTorch models.
     device = "cpu"
-    if backend != "nom" and config.device in ("cuda", "auto") and torch.cuda.is_available():
+    if backend not in ("nom", "nrl") and config.device in ("cuda", "auto") and torch.cuda.is_available():
         try:
             model.to("cuda")
             device = "cuda"

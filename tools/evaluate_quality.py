@@ -11,14 +11,14 @@ from checker.engine import Edit, Scanner
 from documents.sources import Document, paragraphs
 from language.language_quality import rule_candidates, canonical_grammar, edit_identity, resolve_conflicts
 from language.quality_metrics import Evaluation, effect_set
-from ai.spelling import LocalCorrector, VIT5_MODEL
+from ai.spelling import make_corrector, VIT5_MODEL
 
 ROOT=Path(__file__).resolve().parents[1]
 
 
 def evaluate(args):
     evaluator=Evaluation()
-    worker=LocalCorrector(ROOT,ROOT/'ai'/'spelling_worker.py') if args.mode=='local' else None
+    worker=make_corrector(ROOT,ROOT/'ai'/'spelling_worker.py') if args.mode=='local' else None
     scanner=Scanner()
     details=[]
     try:
@@ -70,7 +70,7 @@ def main():
     parser.add_argument('--dataset',default=str(ROOT/'benchmarks'/'vi_seed.jsonl'))
     parser.add_argument('--output',default=None)
     args=parser.parse_args()
-    if args.mode=='local' and args.model not in ('bartpho','nom','protonx','vit5'):
+    if args.mode=='local' and args.model not in ('bartpho','nom','nrl','protonx','vit5'):
         parser.error('--mode local requires bartpho, nom, protonx or vit5')
     result=json.dumps(evaluate(args),ensure_ascii=False,indent=2)
     if args.output:
