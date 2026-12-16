@@ -37,9 +37,8 @@ OutputDir=Output
 Compression=lzma2/fast
 LZMANumBlockThreads=4
 LZMAUseSeparateProcess=yes
-; Vượt 4,2 GB nên tách thành setup.exe + các tệp .bin / Over 4.2 GB: split into setup.exe + .bin slices
-DiskSpanning=yes
-DiskSliceSize=max
+; Model ở các tệp zip riêng cạnh setup.exe nên không cần chia .bin / Models ship as separate zips beside setup.exe.
+DiskSpanning=no
 WizardStyle=modern
 CloseApplications=yes
 RestartApplications=no
@@ -49,18 +48,19 @@ RestartApplications=no
 Source: "{#AppBinary}"; DestDir: "{app}"; DestName: "{#AppExeName}"; Flags: ignoreversion
 Source: "..\docs\HuongDan.md"; DestDir: "{app}"; Flags: ignoreversion
 Source: "{#RuntimeDir}\*"; DestDir: "{app}\runtime"; Flags: ignoreversion recursesubdirs createallsubdirs
-; Chỉ các mô hình đang dùng / Only the models in use: ProtonX, NRL, Nôm, Tesseract, Qwen GGUF.
-Source: "..\models\protonx-tc-v1.4\*"; DestDir: "{app}\models\protonx-tc-v1.4"; Excludes: ".cache\*"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\models\nrl-spell-onnx\*"; DestDir: "{app}\models\nrl-spell-onnx"; Excludes: ".cache\*"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\models\nom-onnx\*"; DestDir: "{app}\models\nom-onnx"; Excludes: ".cache\*"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\models\tesseract\*"; DestDir: "{app}\models\tesseract"; Flags: ignoreversion recursesubdirs createallsubdirs
-Source: "..\models\gguf\qwen3.5-4b-Q4_K_M.gguf"; DestDir: "{app}\models\gguf"; Flags: ignoreversion nocompression
+; Model không nằm trong setup.exe: các tệp models-*.zip(.001…) và manifest-v2.json đặt cạnh setup.exe,
+; được cài ở bước cuối bằng apply_update.ps1 (xem [Code]).
+; Models are not inside setup.exe: models-*.zip(.001…) and manifest-v2.json sit beside setup.exe and are
+; installed at the end by apply_update.ps1 (see [Code]).
+Source: "..\updater\apply_update.ps1"; Flags: dontcopy
 ; llama.cpp: CPU + CUDA 12 (tự chọn GPU/CPU khi chạy) / CPU + CUDA 12, GPU or CPU picked at run time.
 Source: "..\tools\llama.cpp\*"; DestDir: "{app}\tools\llama.cpp"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{#WebViewBinary}"; DestName: "{#WebViewInstaller}"; Flags: dontcopy nocompression
 
 ; Gỡ mô hình cũ không còn dùng khi cài đè / Remove retired models when upgrading.
 [InstallDelete]
+; Ghi lại phiên bản thành phần theo bản cài này / Component versions restart from this install.
+Type: files; Name: "{app}\components.json"
 Type: filesandordirs; Name: "{app}\models\bartpho"
 Type: filesandordirs; Name: "{app}\models\vit5-vi-correction-VLSP2026-UNETI"
 
@@ -91,12 +91,36 @@ begin
             (Version <> '') and (Version <> '0.0.0.0');
 end;
 
+// Cài model từ tệp zip cạnh setup.exe / Install the models from the zips beside setup.exe.
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  ExitCode: Integer;
+begin
+  if CurStep <> ssPostInstall then
+    exit;
+  WizardForm.StatusLabel.Caption := 'Đang cài các mô hình (có thể mất vài phút)…';
+  ExtractTemporaryFile('apply_update.ps1');
+  if not Exec('powershell.exe', '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "' +
+              ExpandConstant('{tmp}\apply_update.ps1') + '" -Source "' + ExpandConstant('{src}') +
+              '" -AppDir "' + ExpandConstant('{app}') + '"', '', SW_HIDE, ewWaitUntilTerminated, ExitCode)
+     or (ExitCode <> 0) then
+    MsgBox('Chưa cài xong các mô hình. Xem chi tiết trong ' + ExpandConstant('{app}\logs\install.log') +
+           '. Có thể chạy lại bộ cài, hoặc mở ứng dụng > Cài đặt > Cập nhật để tải.', mbError, MB_OK);
+end;
+
 // Ch?y b? c?i WebView2 ngo?i tuy?n n?u Windows ch?a c? th?nh ph?n n?y.
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 var
   ExitCode: Integer;
 begin
   Result := '';
+  // Cần manifest-v2.json và các tệp mô hình cạnh setup.exe / manifest-v2.json and model files must sit beside setup.exe.
+  if not FileExists(ExpandConstant('{src}\manifest-v2.json')) then
+  begin
+    Result := 'Thiếu tệp manifest-v2.json và các tệp mô hình (models-*.zip) cạnh bộ cài. ' +
+              'Hãy đặt chúng cùng thư mục với ' + ExtractFileName(ExpandConstant('{srcexe}')) + '.';
+    exit;
+  end;
   if HasWebViewVersion(HKLM32) or HasWebViewVersion(HKCU) then
     exit;
 

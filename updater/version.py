@@ -9,5 +9,7 @@ APP_VERSION = "1.1.8"
 REPO = "tuinehihi/RaSoatTiengViet"
 # Tên tệp manifest đính kèm mỗi Release / Manifest asset name attached to each release.
 MANIFEST_NAME = "manifest.json"
+# Manifest có tệp chia nhỏ và danh sách xóa, chỉ bản ≥1.1.8 đọc / Split parts and removals, read by ≥1.1.8.
+MANIFEST_V2_NAME = "manifest-v2.json"
 # Tên EXE sau khi cài / Installed executable name.
 EXE_NAME = "RaSoatTiengViet.exe"

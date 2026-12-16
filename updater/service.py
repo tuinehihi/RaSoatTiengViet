@@ -12,11 +12,26 @@ import threading
 
 from common.paths import APP_DIR, FROZEN, RESOURCE_DIR
 from updater import github
-from updater.manifest import INSTALLED_NAME, load_manifest, pending, read_installed, write_installed
+from updater.manifest import INSTALLED_NAME, is_newer, load_manifest, pending, read_installed, removals, write_installed
 from updater.version import APP_VERSION, EXE_NAME
 
 SCRIPT_NAME = "apply_update.ps1"
 _NO_WINDOW = 0x08000000 | 0x00000008 | 0x00000200  # CREATE_NO_WINDOW | DETACHED_PROCESS | NEW_PROCESS_GROUP
+# Phần bắt buộc của bản này và phần đã bỏ, để nhắc khi cài chưa đủ (không cần mạng).
+# Parts this version needs and parts it retired, for an offline reminder after a partial update.
+REQUIRED = ("tools/llama.cpp/llama-server.exe", "models/nrl-spell-onnx/config.json", "models/gguf")
+RETIRED = ("models/bartpho", "models/vit5-vi-correction-VLSP2026-UNETI")
+
+
+def local_notice(app_dir):
+    """Nhắc khi thiếu phần cần hoặc còn phần thừa / Remind when parts are missing or retired ones remain."""
+    app_dir = Path(app_dir)
+    missing = [path for path in REQUIRED if not (app_dir / path).exists()
+               or (app_dir / path).is_dir() and not any((app_dir / path).glob("*.gguf"))]
+    retired = [path for path in RETIRED if (app_dir / path).exists()]
+    if missing or retired:
+        return "Bản cài chưa đầy đủ thành phần. Bấm Kiểm tra để tải phần còn thiếu và xóa phần không dùng."
+    return ""
 
 
 def size_text(size):
@@ -36,7 +51,8 @@ class Updater:
         self._launch = launcher
         self._lock = threading.Lock()
         self._plan = None
-        self._state = {"phase": "idle", "message": "", "current": APP_VERSION, "latest": "",
+        notice = local_notice(self._app_dir) if frozen else ""
+        self._state = {"phase": "idle", "message": notice, "current": APP_VERSION, "latest": "",
                        "notes": "", "total": 0, "done": 0}
 
     @property
@@ -68,9 +84,12 @@ class Updater:
     def _check(self):
         try:
             release = self._client.latest_release()
-            version, components = load_manifest(self._client.fetch_manifest(release))
+            data = self._client.fetch_manifest(release)
+            version, components = load_manifest(data)
             installed = read_installed(self.installed_path, APP_VERSION)
             todo = pending(components, installed)
+            # Thư mục đã bỏ mà máy vẫn còn / Retired folders still on disk.
+            gone = [target for target in removals(data) if (self._app_dir / target).exists()]
         except Exception as exc:
             # 404: kho chưa có Release nào / 404: the repository has no release yet.
             if getattr(exc, "code", None) == 404:
@@ -78,15 +97,20 @@ class Updater:
             else:
                 self._set(phase="error", message=f"Không kiểm tra được bản mới: {exc}")
             return
-        if not todo:
+        if not todo and not gone:
             self._plan = None
             self._set(phase="latest", latest=version, message=f"Đang dùng bản mới nhất ({APP_VERSION}).")
             return
-        self._plan = (version, todo)
+        self._plan = (version, todo, gone)
         total = sum(item.size for item in todo)
         names = ", ".join(item.name for item in todo)
+        work = [f"cần tải {size_text(total)} ({names})"] if todo else []
+        if gone:
+            work.append(f"xóa {len(gone)} thư mục không dùng ({', '.join(gone)})")
+        # Cùng phiên bản nhưng thiếu/thừa thành phần / Same version, components still to fix.
+        head = f"Có bản {version}" if is_newer(version, APP_VERSION) else f"Bản {version} cần bổ sung"
         self._set(phase="available", latest=version, total=total, notes=str(release.get("body") or "")[:2000],
-                  message=f"Có bản {version}: cần tải {size_text(total)} ({names}).")
+                  message=f"{head}: {'; '.join(work)}.")
 
     # --- Tải và áp dụng / Download and apply ------------------------------
     def start(self, on_ready, wait=False):
@@ -103,8 +127,9 @@ class Updater:
         return True
 
     def _download(self, on_ready):
-        version, todo = self._plan
+        version, todo, gone = self._plan
         folder = self._app_dir / "updates" / version
+        folder.mkdir(parents=True, exist_ok=True)  # cả khi chỉ xóa / also when only removing
         finished = 0
         steps = []
         try:
@@ -115,7 +140,7 @@ class Updater:
                 finished += item.size
                 steps.append({"name": item.name, "kind": item.kind, "since": item.since,
                               "source": str(path), "target": str(self._app_dir / Path(item.target))})
-            plan = self._write_plan(folder, steps)
+            plan = self._write_plan(folder, steps, [str(self._app_dir / Path(target)) for target in gone])
             self._set(phase="applying", done=finished, message="Đang đóng ứng dụng để cài bản mới…")
             self._launch(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
                           "-File", str(folder / SCRIPT_NAME), "-PlanPath", str(plan)],
@@ -125,7 +150,7 @@ class Updater:
             return
         on_ready()
 
-    def _write_plan(self, folder, steps):
+    def _write_plan(self, folder, steps, remove=()):
         # Ghi mốc phiên bản trước khi thay tệp / Record the baseline before files change.
         installed = read_installed(self.installed_path, APP_VERSION)
         write_installed(self.installed_path, installed)
@@ -136,6 +161,6 @@ class Updater:
         plan.write_text(json.dumps({
             "pid": os.getpid(), "app_dir": str(self._app_dir), "exe": EXE_NAME,
             "installed": str(self.installed_path), "cleanup": str(folder),
-            "log": str(self._app_dir / "logs" / "update.log"), "steps": steps,
+            "log": str(self._app_dir / "logs" / "update.log"), "steps": steps, "remove": list(remove),
         }, ensure_ascii=False, indent=2), encoding="utf-8")
         return plan
