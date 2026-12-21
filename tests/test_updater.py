@@ -106,6 +106,28 @@ class DownloadTests(unittest.TestCase):
 
 
 class ServiceTests(unittest.TestCase):
+    def test_automatic_check_keeps_offline_notice_then_suggests_without_installing(self):
+        class Reconnecting(FakeClient):
+            online = False
+
+            def latest_release(self):
+                if not self.online:
+                    raise OSError("offline")
+                return super().latest_release()
+
+        client = Reconnecting(manifest())
+        with TemporaryDirectory() as folder:
+            updater = Updater(folder, frozen=True, client=client)
+            initial = updater.state()
+            updater.check(wait=True, automatic=True)
+            self.assertEqual(updater.state(), initial)
+            client.online = True
+            updater.check(wait=True, automatic=True)
+            self.assertTrue(updater.state()["newer"])
+            self.assertEqual(updater.state()["phase"], "available")
+            self.assertFalse(updater.check(wait=True, automatic=True))
+            self.assertFalse((Path(folder) / "updates").exists())
+
     def test_check_reports_available_and_latest(self):
         with TemporaryDirectory() as folder:
             updater = Updater(folder, frozen=True, client=FakeClient(manifest()))

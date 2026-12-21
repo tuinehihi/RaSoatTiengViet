@@ -10,8 +10,18 @@ Với mã nguồn, nhấp đúp **tools/MoUngDung.py** hoặc chạy `python too
 
 1. Mở tài liệu trong Microsoft Word bản cài trên Windows, rồi bấm **Theo dõi Word**.
 2. Khi bạn gõ dấu cách hoặc dấu câu, chuyển con trỏ khỏi từ vừa sửa, hoặc tạm ngừng gõ khoảng 0,65 giây, ứng dụng đưa phần văn bản đã thay đổi vào lượt rà bằng mô hình. Đề xuất xuất hiện sau khi mô hình xử lý xong.
-3. Bấm vào phần từ gốc và đề xuất để Word cuộn tới vị trí lỗi và tô vàng. Màu vàng là định dạng trong Word, có thể hoàn tác bằng **Ctrl+Z**. Với tài liệu chỉ đọc, Word cuộn tới và chọn chữ. **Xem ngữ cảnh** mở câu chứa lỗi và **Sao chép** chép đề xuất.
+3. Bấm **Đến lỗi** để Word chọn vùng cần sửa. **Xem ngữ cảnh** mở câu chứa lỗi và **Sao chép** chép đề xuất.
 4. Có thể mở **Cài đặt → Luôn nổi** để giữ cửa sổ rà soát cạnh Word.
+
+## Áp dụng đề xuất
+
+Bấm **Áp dụng** để sửa một vị trí trong Word. **Áp dụng tất cả** yêu cầu xác nhận và chỉ sửa các đề xuất Word đang hiển thị theo bộ lọc, có thể thuộc nhiều tài liệu. Ứng dụng sẽ mở tệp Word nếu cần và bỏ qua vùng không khớp, vùng chồng lấn hoặc tài liệu chỉ đọc. Với PDF, dùng **Sao chép**.
+
+Kiểm tra kết quả trong Word, dùng **Ctrl+Z** để hoàn tác hoặc **Ctrl+S** để lưu từng tài liệu. Ứng dụng không tự lưu. Khi dùng **Nạp tệp** hoặc **Nạp thư mục**, kết quả rà dựa trên bản đã lưu.
+
+## Cập nhật ứng dụng
+
+Khi mở ứng dụng có mạng hoặc khi kết nối trở lại, ứng dụng kiểm tra GitHub Releases. Chọn **Xem cập nhật** để đọc thông tin phiên bản mới hoặc **Để sau** để ẩn thông báo trong phiên này. Bạn cũng có thể vào **Cài đặt → Cập nhật → Kiểm tra**. Bản EXE chỉ tải và cài sau khi bạn xác nhận.
 
 ## Khi rà một tệp
 

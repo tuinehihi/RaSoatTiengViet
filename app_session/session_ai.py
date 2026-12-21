@@ -82,7 +82,7 @@ class SessionAI:
         candidates = set()
         for part, edit in rows:
             key = model_issue_key(part, edit)
-            if key in dismissed or self.is_accepted(part.text, edit.original, edit.suggestion, edit.kind, edit.start):
+            if key in self.applied or key in dismissed or self.is_accepted(part.text, edit.original, edit.suggestion, edit.kind, edit.start):
                 continue
             if key not in visible:
                 visible[key] = make_row(part, edit, self.layout)

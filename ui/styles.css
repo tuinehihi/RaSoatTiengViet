@@ -250,11 +250,32 @@ h2 {
 }
 .results-heading {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 11px;
 }
+#apply-all, .apply-issue {
+  min-height: 32px;
+  padding: 4px 9px;
+  font-size: 13px;
+}
+.issue-bottom, #update-notice {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.issue-bottom details { flex: 1; min-width: 0; }
+#update-notice {
+  justify-content: space-between;
+  margin-bottom: 12px;
+  background: var(--soft);
+  border-radius: var(--radius);
+}
+#view-update { color: var(--accent); white-space: normal; }
+#apply-feedback:not([hidden]) { margin: 0 0 12px; color: var(--ink); }
 #total {
   margin-left: 5px;
   color: var(--muted);
@@ -358,6 +379,7 @@ select {
   align-items: center;
   gap: 3px;
   flex: none;
+  max-width: 100%;
 }
 .confirm-issue {
   white-space: nowrap;

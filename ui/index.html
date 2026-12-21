@@ -25,6 +25,10 @@
       </button>
     </header>
     <main>
+      <div id="update-notice" hidden role="status">
+        <button id="view-update" class="button text" type="button"></button>
+        <button id="hide-update" class="button text" type="button">Để sau</button>
+      </div>
       <!-- Ch?n ngu?n v?n b?n v? theo d?i tr?ng th?i l??t r?. -->
       <section class="workspace" aria-labelledby="workspace-title">
         <h1 id="workspace-title">Kiểm tra văn bản</h1>
@@ -60,6 +64,7 @@
       <section class="results" aria-labelledby="result-title">
         <div class="results-heading">
           <h2 id="result-title">Đề xuất <span id="total" hidden></span></h2>
+          <button id="apply-all" class="button primary" type="button" hidden>Áp dụng tất cả</button>
           <label for="filter" class="sr-only">Lọc theo loại lỗi</label>
           <select id="filter" aria-label="Lọc theo loại lỗi" disabled>
             <option value="">Tất cả</option>
@@ -68,6 +73,7 @@
             <option value="thua_tu">Thừa từ</option>
           </select>
         </div>
+        <p id="apply-feedback" class="notes" role="status" hidden></p>
         <ul id="issue-list" class="issue-list"></ul>
         <div id="empty" class="empty">
           <span class="empty-icon" aria-hidden="true">✓</span>

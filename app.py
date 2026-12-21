@@ -34,6 +34,9 @@ class Desktop:
     def dismiss(self, scope, key):
         return self._session.dismiss(scope, key)
 
+    def apply_suggestions(self, scope, issue_ids):
+        return self._session.apply_suggestions(scope, issue_ids)
+
     def confirm_correct(self, scope, key):
         return self._session.confirm_correct(scope, key)
 
@@ -93,6 +96,9 @@ class Desktop:
 
     def check_update(self):
         return self._updater.check()
+
+    def suggest_update(self):
+        return self._updater.check(automatic=True)
 
     def start_update(self):
         # Tải xong thì đóng cửa sổ để script thay tệp / Close the window once downloads finish so the script can swap files.

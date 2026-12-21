@@ -21,7 +21,9 @@ analysis = Analysis(
     [str(root / "app.py")],
     pathex=[str(root)],
     binaries=preview_binaries,
-    datas=[(str(root / "ui"), "ui"), (str(icon), "assets"), (str(root / "data"), "data"),
+    datas=[(str(root / "ui" / name), "ui") for name in
+           ("index.html", "styles.css", "ui.js", "updater.css", "updater.js", "logo.png")] + [
+           (str(icon), "assets"), (str(root / "data"), "data"),
            *[(str(root / name), str(Path(name).parent)) for name in worker_files],
            (str(root / "updater" / "apply_update.ps1"), "updater"),
            *preview_data],

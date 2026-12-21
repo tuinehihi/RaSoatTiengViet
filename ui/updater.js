@@ -5,10 +5,20 @@
 const UPDATE_BUSY = ["checking", "downloading", "applying"];
 let updateTimer = 0;
 let updateAttached = false;
+let deferredVersion = "";
 
 // Hiển thị trạng thái cập nhật từ Python / Render update state from Python.
 function renderUpdate(state) {
   const busy = UPDATE_BUSY.includes(state.phase);
+  const notice = byId("update-notice");
+  notice.hidden = state.phase !== "available" || !state.newer || state.latest === deferredVersion;
+  if (!notice.hidden) {
+    byId("view-update").textContent = `Có bản ${state.latest} · Xem cập nhật`;
+    byId("hide-update").onclick = () => {
+      deferredVersion = state.latest;
+      notice.hidden = true;
+    };
+  }
   byId("update-version").textContent = state.latest && state.latest !== state.current
     ? `Đang dùng ${state.current}, bản mới ${state.latest}`
     : `Phiên bản ${state.current}`;
@@ -56,7 +66,17 @@ function attachUpdater() {
     if (window.confirm("Ứng dụng sẽ tải bản mới rồi tự đóng và mở lại. Tiếp tục?")) runUpdate("start_update");
   };
   byId("settings").addEventListener("click", pollUpdate);
-  pollUpdate();
+  byId("view-update").onclick = () => {
+    byId("settings").click();
+    byId("start-update").focus();
+    byId("update-title").scrollIntoView({block: "center"});
+  };
+  const suggest = () => {
+    if (navigator.onLine) runUpdate("suggest_update");
+    else pollUpdate();
+  };
+  window.addEventListener("online", suggest);
+  suggest();
 }
 
 window.addEventListener("pywebviewready", attachUpdater);

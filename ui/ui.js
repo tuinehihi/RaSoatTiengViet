@@ -12,6 +12,31 @@ let modelsKey = "";
 let connected = false;
 let navigationBusy = false;
 let selectedIssue = null;
+let applying = false;
+
+function canApply(row) {
+  return canNavigate(row) && !!row.issue_id && row.original !== row.suggestion;
+}
+
+async function applySuggestions(scope, rows, bulk) {
+  if (applying || !rows.length) return;
+  const ids = rows.map(row => row.issue_id);
+  if (bulk && !window.confirm(`Áp dụng ${ids.length} đề xuất Word đang hiển thị? Bạn có thể hoàn tác hoặc lưu trong Word.`)) return;
+  applying = true;
+  byId("apply-all").disabled = true;
+  document.querySelectorAll(".apply-issue").forEach(button => button.disabled = true);
+  assignText("apply-feedback", "Đang sửa trong Word…");
+  try {
+    const result = await api().apply_suggestions(scope, ids);
+    assignText("apply-feedback", result.message);
+  } catch {
+    assignText("apply-feedback", "Không nhận được kết quả. Hãy kiểm tra văn bản trong Word.");
+  } finally {
+    applying = false;
+    byId("apply-all").disabled = false;
+    document.querySelectorAll(".apply-issue").forEach(button => button.disabled = false);
+  }
+}
 
 // Only Word sources with verified offsets can be opened.
 function canNavigate(row) {
@@ -42,6 +67,10 @@ function updateIssueText(item, row) {
   const changes = item.querySelector(".changes");
   const canJump = canNavigate(row);
   item.querySelector(".jump-issue").hidden = !canJump;
+  const apply = item.querySelector(".apply-issue");
+  apply.hidden = !canApply(row);
+  apply.disabled = applying;
+  apply.setAttribute("aria-label", `Áp dụng sửa “${row.original}” thành “${row.suggestion}” trong Word`);
   item.classList.toggle("issue-selected", !!selectedIssue && selectedIssue === row.issue_id);
   changes.title = canJump ? "Chọn vị trí lỗi trong Word" : "";
   changes.tabIndex = canJump ? 0 : -1;
@@ -161,7 +190,13 @@ function issueItem(row, scope) {
   );
   const details = element("details");
   details.append(element("summary", "", "Xem ngữ cảnh"), element("p"), element("blockquote"));
-  item.append(top, changes, element("p", "proposed-sentence"), details);
+  const apply = element("button", "button primary apply-issue", "Áp dụng");
+  apply.type = "button";
+  apply.title = "Sửa trực tiếp trong Word";
+  apply.onclick = () => applySuggestions(item.issueScope, [item.issueRow], false);
+  const bottom = element("div", "issue-bottom");
+  bottom.append(apply, details);
+  item.append(top, changes, element("p", "proposed-sentence"), bottom);
   updateIssueText(item, row);
   return item;
 }
@@ -172,6 +207,12 @@ function renderRows() {
   const all = latest.rows;
   const filter = byId("filter").value;
   const rows = filter ? all.filter(row => row.kind === filter) : all;
+  const editable = rows.filter(canApply);
+  const applyAll = byId("apply-all");
+  const scope = latest.dismiss_scope;
+  applyAll.hidden = !editable.length;
+  applyAll.title = `Áp dụng ${editable.length} đề xuất Word đang hiển thị`;
+  applyAll.onclick = () => applySuggestions(scope, editable, true);
   byId("total").hidden = !all.length;
   byId("total").textContent = all.length;
   byId("filter").disabled = !all.length && !filter;
@@ -303,6 +344,9 @@ async function commitDictionary(row, table, old, next) {
 
 // ??ng b? tr?ng th?i ngu?n, ti?n ??, c?i ??t v? danh s?ch ?? xu?t.
 function render(state) {
+  if (!applying && (latest?.source !== state.source || latest?.mode !== state.mode)) {
+    assignText("apply-feedback", "");
+  }
   if (latest?.dismiss_scope !== state.dismiss_scope && !state.rows.some(r => r.issue_id === selectedIssue)) {
     selectedIssue = null;
     showNavigation("", "");

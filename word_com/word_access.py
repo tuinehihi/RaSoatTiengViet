@@ -109,6 +109,34 @@ def active_word_document(client, identity=None):
     return doc
 
 
+def source_document(client, identity, open_file):
+    try:
+        doc = active_word_document(client, identity)
+    except Exception as exc:
+        if getattr(exc, 'hresult', None) in (-2147418111, -2147417846):
+            raise
+        log_error('ACTIVE_DOCUMENT_LOOKUP', exc)
+        doc = None
+    if doc is None and open_file:
+        # Open only the selected source file, with macros disabled.
+        path = Path(identity)
+        if not path.is_file() or path.suffix.lower() not in {'.doc', '.docx', '.docm'}:
+            return None
+        try:
+            word = client.GetActiveObject('Word.Application')
+        except Exception:
+            word = client.Dispatch('Word.Application')
+        security = word.AutomationSecurity
+        try:
+            word.AutomationSecurity = 3
+            doc = word.Documents.Open(str(path), ConfirmConversions=False,
+                                      AddToRecentFiles=False, Visible=True)
+            word.Visible = True
+        finally:
+            word.AutomationSecurity = security
+    return doc
+
+
 @serialized_word(priority=0)
 def jump_to_word(identity, expected_text, target, *, open_file=False, selection_span=None, valid=lambda: True):
     """Resolve against the current document and retry once if text changes."""
@@ -116,30 +144,7 @@ def jump_to_word(identity, expected_text, target, *, open_file=False, selection_
         if not valid():
             return "STALE_SNAPSHOT"
         with word_com() as client:
-            try:
-                doc = active_word_document(client, identity)
-            except Exception as exc:
-                if getattr(exc, 'hresult', None) in (-2147418111, -2147417846):
-                    raise
-                log_error('ACTIVE_DOCUMENT_LOOKUP', exc)
-                doc = None
-            if doc is None and open_file:
-                # Open only the selected source file, with macros disabled.
-                path = Path(identity)
-                if not path.is_file() or path.suffix.lower() not in {'.doc', '.docx', '.docm'}:
-                    return 'DOCUMENT_NOT_FOUND'
-                try:
-                    word = client.GetActiveObject('Word.Application')
-                except Exception:
-                    word = client.Dispatch('Word.Application')
-                security = word.AutomationSecurity
-                try:
-                    word.AutomationSecurity = 3
-                    doc = word.Documents.Open(str(path), ConfirmConversions=False,
-                                              AddToRecentFiles=False, Visible=True)
-                    word.Visible = True
-                finally:
-                    word.AutomationSecurity = security
+            doc = source_document(client, identity, open_file)
             if doc is None or not same_identity(str(doc.FullName), identity):
                 return 'DOCUMENT_NOT_FOUND'
             for _ in range(2):

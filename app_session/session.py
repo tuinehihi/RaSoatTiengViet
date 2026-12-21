@@ -8,6 +8,7 @@ from checker.engine import DEFAULT_MODEL, Scanner, added_word_spans
 from documents.library import Corrections, FileSelection, accepted_original, is_accepted_issue, match_corrections
 from documents.sources import APP_DIR, find_tesseract, jump_to_word, read_live_word
 from word_com.word_runtime import LOG, log_error
+from word_com.word_edits import apply_groups, edit_groups
 from app_session.issue_registry import IssueRegistry, navigation_result
 from app_session.issue_rows import row_key
 from app_session.session_ai import SessionAI
@@ -38,6 +39,7 @@ class Session(SessionAI):
         self.navigation = navigation_result("IDLE")
         self.word_action = Lock()
         self.dismissed = {}
+        self.applied = {}
         self.tasks = {}
         self.model_progress = {}
         self.model_rows = {}
@@ -113,7 +115,7 @@ class Session(SessionAI):
                 "notes": self.doc.notes if self.doc else (), "status": self.status,
                 "ai_message": ai_message, "ai_complete": self.ai_complete, "layout_pending": laying_out, "rows": self.context,
                 "dismiss_scope": scope, "navigation": self.navigation,
-                "has_dismissed": bool(self.doc and self.dismissed.get(self.doc.identity)),
+                "has_dismissed": bool(self.applied or (self.doc and self.dismissed.get(self.doc.identity))),
                 "settings": {"model": self.model, "models": self.models,
                              "spell_model": self.spell_model,
                              "missing_model": self.missing_model,
@@ -127,6 +129,39 @@ class Session(SessionAI):
     def dismiss_scope(self):
         """Bind UI actions to a document snapshot."""
         return str(hash((self.generation, self.snapshot_version, self.doc.identity))) if self.doc else None
+
+    def apply_suggestions(self, scope, issue_ids):
+        stale = {"count": 0, "message": "Danh sách đã thay đổi. Hãy chọn lại đề xuất."}
+        with self.word_action:
+            with self.wake:
+                if (not self.doc or self.mode not in ("file", "word") or scope != self.dismiss_scope()
+                        or not isinstance(issue_ids, list) or not issue_ids
+                        or not all(isinstance(i, str) for i in issue_ids)):
+                    return stale
+                ids = set(issue_ids)
+                rows = [r for r in self.context if r["issue_id"] in ids]
+                if len(rows) != len(ids):
+                    return stale
+                files = self.mode == "file"
+                groups = edit_groups(self.doc, rows, self.applied.values(), files)
+
+            def valid():
+                with self.wake:
+                    return scope == self.dismiss_scope() and ids <= self.issue_registry.active.keys()
+
+            done, warning = apply_groups(groups, files, valid)
+            with self.wake:
+                if done and scope == self.dismiss_scope():
+                    self.applied.update((row_key(r), r) for r in rows if r["issue_id"] in done)
+                    self.context = [r for r in self.context if r["issue_id"] not in done]
+                    self.issue_registry.publish(scope, self.doc, self.context, row_key)
+                    self.changed()
+            message = f"Đã áp dụng {len(done)}/{len(ids)} đề xuất."
+            if done:
+                message += " Lưu trong Word để giữ thay đổi."
+            if len(done) < len(ids):
+                message += " " + (warning or "Đã bỏ qua vị trí không khớp hoặc chồng lấn. Hãy rà lại.")
+            return {"count": len(done), "message": message}
 
     def dismiss(self, scope, key):
         with self.word_action:
@@ -203,6 +238,7 @@ class Session(SessionAI):
             self.navigation = navigation_result("IDLE")
             generation = self.generation
             self.mode, self.path = mode, path
+            self.applied.clear()
             self.doc = None
             if not preserve:
                 self.tracked.clear()
@@ -280,6 +316,7 @@ class Session(SessionAI):
                         elif not pending:
                             self.learn(document)
                         if doc_changed:
+                            self.applied.clear()
                             self.doc = document
                             self.snapshot_version += 1
                             self.phase = "active" if document.parts else "empty"

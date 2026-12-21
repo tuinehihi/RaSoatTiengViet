@@ -67,21 +67,21 @@ class Updater:
         with self._lock:
             self._state.update(values)
 
-    def _busy(self):
-        return self.state()["phase"] in ("checking", "downloading", "applying")
-
     # --- Kiểm tra / Check -------------------------------------------------
-    def check(self, wait=False):
-        if self._busy():
-            return False
-        self._set(phase="checking", message="Đang kiểm tra bản mới…", done=0, total=0)
-        worker = threading.Thread(target=self._check, daemon=True)
+    def check(self, wait=False, automatic=False):
+        with self._lock:
+            phase = self._state["phase"]
+            if phase in ("checking", "downloading", "applying") or (automatic and phase == "available"):
+                return False
+            previous = dict(self._state) if automatic else None
+            self._state.update(phase="checking", message="Đang kiểm tra bản mới…", done=0, total=0)
+        worker = threading.Thread(target=self._check, args=(previous,), daemon=True)
         worker.start()
         if wait:
             worker.join()
         return True
 
-    def _check(self):
+    def _check(self, previous=None):
         try:
             release = self._client.latest_release()
             data = self._client.fetch_manifest(release)
@@ -91,6 +91,9 @@ class Updater:
             # Thư mục đã bỏ mà máy vẫn còn / Retired folders still on disk.
             gone = [target for target in removals(data) if (self._app_dir / target).exists()]
         except Exception as exc:
+            if previous is not None:
+                self._set(**previous)
+                return
             # 404: kho chưa có Release nào / 404: the repository has no release yet.
             if getattr(exc, "code", None) == 404:
                 self._set(phase="latest", message=f"Chưa có bản phát hành nào; đang dùng {APP_VERSION}.")
@@ -109,7 +112,8 @@ class Updater:
             work.append(f"xóa {len(gone)} thư mục không dùng ({', '.join(gone)})")
         # Cùng phiên bản nhưng thiếu/thừa thành phần / Same version, components still to fix.
         head = f"Có bản {version}" if is_newer(version, APP_VERSION) else f"Bản {version} cần bổ sung"
-        self._set(phase="available", latest=version, total=total, notes=str(release.get("body") or "")[:2000],
+        self._set(phase="available", latest=version, newer=is_newer(version, APP_VERSION),
+                  total=total, notes=str(release.get("body") or "")[:2000],
                   message=f"{head}: {'; '.join(work)}.")
 
     # --- Tải và áp dụng / Download and apply ------------------------------

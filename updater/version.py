@@ -4,7 +4,7 @@ Tăng APP_VERSION cùng PackageVersion trong installer/RaSoatTiengViet.iss khi p
 Bump APP_VERSION together with PackageVersion in installer/RaSoatTiengViet.iss on release.
 """
 
-APP_VERSION = "1.1.8"
+APP_VERSION = "1.1.9"
 # Kho công khai chứa các bản Release / Public repository hosting the releases.
 REPO = "tuinehihi/RaSoatTiengViet"
 # Tên tệp manifest đính kèm mỗi Release / Manifest asset name attached to each release.

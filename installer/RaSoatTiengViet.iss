@@ -3,7 +3,7 @@
 #define AppExeName "RaSoatTiengViet.exe"
 #define WebViewInstaller "WebView2Setup.exe"
 #ifndef PackageVersion
-  #define PackageVersion "1.1.8"
+  #define PackageVersion "1.1.9"
 #endif
 
 ; Dùng đường dẫn mặc định khi biên dịch trong Inno Setup Compiler.
@@ -32,7 +32,7 @@ ArchitecturesInstallIn64BitMode=x64os
 MinVersion=10.0.17763
 SetupIconFile=..\assets\RaSoatTiengViet.ico
 UninstallDisplayIcon={app}\{#AppExeName}
-OutputBaseFilename=RaSoatTiengViet_setup_v0.6
+OutputBaseFilename=RaSoatTiengViet_setup_v{#PackageVersion}
 OutputDir=Output
 Compression=lzma2/fast
 LZMANumBlockThreads=4
