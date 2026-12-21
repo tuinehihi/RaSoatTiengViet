@@ -60,6 +60,7 @@ def resolve_com_range(doc, index, target):
         LOG.info('RANGE_INVALID_TARGET paragraph=%s offset=%s', paragraph, offset)
         return None
     raw = index.parts[paragraph-1]
+    cell = paragraph > 1 and raw.startswith('\x07')
     start = index.starts[paragraph-1]
     end = start + width(raw)
     try:
@@ -69,11 +70,18 @@ def resolve_com_range(doc, index, target):
         prefix = range_text(doc.Range(base, start))
         # A part led by '\x07' starts at the cell mark itself, so the prefix
         # Range stops before that mark's '\r'.
-        cell = paragraph > 1 and raw.startswith('\x07')
         wanted = '\r'.join(index.parts[:paragraph-1]) + ('\r' if paragraph > 1 and not cell else '')
-        if prefix == wanted and normalized(doc.Range(start, end)) == expected:
-            candidate = doc.Range(*bounds)
-            if verify_candidate(doc, candidate, start, end, expected, offset, original):
+        # Hidden Word positions shorten the visible prefix. Try the missing
+        # distance once in Word units, then require the exact prefix as usual.
+        drift = 0
+        if len(prefix) < len(wanted) and wanted.startswith(prefix):
+            missing = wanted[len(prefix):]
+            drift = width(missing) - missing.count('\r\x07')
+            prefix = range_text(doc.Range(base, start + drift))
+        a, b = start + drift, end + drift
+        if prefix == wanted and normalized(doc.Range(a, b)) == expected:
+            candidate = doc.Range(bounds[0] + drift, bounds[1] + drift)
+            if verify_candidate(doc, candidate, a, b, expected, offset, original):
                 return candidate
     except Exception as exc:
         log_error('RANGE_FAST_EXCEPTION', exc)
@@ -88,8 +96,12 @@ def resolve_com_range(doc, index, target):
             LOG.info('RANGE_STORY_CHANGED paragraph=%s', paragraph)
             return None
         # prefix_boundary counts Range.Text units, so use text offsets here.
-        shift = index.text_starts[paragraph-1] - (start-base)
-        units = (start-base+shift, end-base+shift, bounds[0]-base+shift, bounds[1]-base+shift)
+        text_start = index.text_starts[paragraph-1]
+        # Word has no boundary between '\r' and '\x07'. Start the context
+        # after the complete marker. The other offsets already include it.
+        context_start = text_start + 1 if cell else text_start
+        units = (context_start, text_start + width(raw),
+                 text_start + (bounds[0] - start), text_start + (bounds[1] - start))
         positions = [prefix_boundary(doc, base, limit, story, n) for n in units]
         if any(p is None for p in positions):
             LOG.warning('RANGE_PREFIX_UNRESOLVED paragraph=%s', paragraph)

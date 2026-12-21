@@ -108,7 +108,9 @@ class Session(SessionAI):
                 return None
             scope = self.dismiss_scope()
             laying_out = bool(self.layout_pending or self.layout_inflight is self.cancel_ai) and not self.cancel_ai.is_set()
-            ai_message = self.ai_message + (" · Đang xác định trang/dòng" if laying_out else "")
+            missing_layout = laying_out and any(
+                None in self.layout.get(row, (None, None)) for row in self.layout_requested)
+            ai_message = self.ai_message + (" · Đang xác định trang/dòng" if missing_layout else "")
             return {
                 "revision": self.revision, "mode": self.mode, "phase": self.phase,
                 "source": self.doc.name if self.doc else self.path.name if self.path else "",

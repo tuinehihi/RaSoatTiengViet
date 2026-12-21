@@ -4,7 +4,7 @@ from unicodedata import normalize
 
 from word_com.word_access import source_document, same_identity, word_com
 from word_com.word_com_ranges import content_text, range_text, resolve_com_range
-from word_com.word_mapping import WordTextIndex, width
+from word_com.word_mapping import WordTextIndex, normalize_with_map, width
 from word_com.word_runtime import serialized_word, log_error
 
 
@@ -38,6 +38,33 @@ def edit_groups(document, rows, applied, files):
     return groups
 
 
+def _replacement_span(raw, old, new):
+    """Map a normalized change back to UTF-16 without rewriting retained breaks."""
+    if normalize("NFC", raw) == old:
+        return 0, width(raw), new
+    # Only accept spacing differences, never tabs, fields or structural marks.
+    if any(c == '\u00ad' or (c.isspace() and c not in ' \v\u00a0\u202f') or
+           (ord(c) < 32 and c != '\v') for c in raw):
+        return None
+    text, spans = normalize_with_map(raw)
+    if text != old or not spans:
+        return None
+    left = 0
+    while left < min(len(old), len(new)) and old[left] == new[left]:
+        left += 1
+    right, stop = len(old), len(new)
+    while right > left and stop > left and old[right-1] == new[stop-1]:
+        right -= 1
+        stop -= 1
+    # A composed character can share a raw span with its neighbour.
+    for i in (left, right):
+        if 0 < i < len(spans) and spans[i-1][1] != spans[i][0]:
+            return None
+    start = spans[left-1][1] if left else 0
+    end = spans[right-1][1] if right else 0
+    return start, end, new[left:stop]
+
+
 def replace_ranges(doc, edits, valid, completed):
     if doc.ReadOnly or int(doc.ProtectionType) != -1:
         return "Tài liệu chỉ đọc hoặc được bảo vệ."
@@ -56,18 +83,20 @@ def replace_ranges(doc, edits, valid, completed):
         if rng is None:
             continue
         raw = range_text(rng)
-        # Never overwrite hidden characters, fields, tabs or structural marks.
-        if (normalize("NFC", raw) != old or rng.End-rng.Start != width(raw)
-                or rng.Fields.Count or rng.InlineShapes.Count):
+        if rng.End-rng.Start != width(raw) or rng.Fields.Count or rng.InlineShapes.Count:
             continue
-        pending.append((rng, raw, new, issue_id))
+        change = _replacement_span(raw, old, new)
+        if change is None:
+            continue
+        pending.append((rng, raw, change, issue_id))
         limit = paragraph, offset
     if content_text(doc) != snapshot:
         return "Văn bản đã thay đổi. Hãy rà lại."
-    for rng, raw, new, issue_id in pending:
+    for rng, raw, (start, end, new), issue_id in pending:
         if not valid() or range_text(rng) != raw:
             break
-        rng.Text = new
+        dest = rng if start == 0 and end == width(raw) else doc.Range(rng.Start + start, rng.Start + end)
+        dest.Text = new
         completed.add(issue_id)
     return ""
 

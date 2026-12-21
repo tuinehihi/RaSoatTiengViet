@@ -36,16 +36,23 @@ def layout_loop(session):
             session.layout_inflight = cancelled
         started = monotonic()
         positions = {}
+        stale = False
         try:
             targets = position_targets(document, rows)
             if document.word_text is not None:
                 items = list(targets.get(None, {}).items())
-                # Small live batches let higher-priority navigation enter the STA queue.
-                for begin in range(0, len(items), 48):
+                # Return the COM thread to pending edits between small batches.
+                batch_size = 2
+                for begin in range(0, len(items), batch_size):
                     if cancelled.is_set():
                         break
-                    positions.update(word_issue_locations(document.identity, document.word_text,
-                                     dict(items[begin:begin+48])))
+                    batch = word_issue_locations(document.identity, document.word_text,
+                                                 dict(items[begin:begin+batch_size]), repaginate=begin == 0)
+                    if batch is None:
+                        # An edit may finish before the watcher reads the new snapshot.
+                        stale = True
+                        break
+                    positions.update(batch)
             else:
                 snapshots = dict(document.word_sources)
                 for path, selected in targets.items():
@@ -66,7 +73,14 @@ def layout_loop(session):
             # A stale result must never alter a new document or model generation.
             if cancelled.is_set() or session.cancel_ai is not cancelled or session.doc != document:
                 continue
+            if stale:
+                session.changed()
+                continue
+            # Expire provisional coordinates if Word could not confirm them.
+            expired = session.layout.keys() & (set(rows) - positions.keys())
+            for row in expired:
+                del session.layout[row]
             session.layout.update(positions)
-            if positions:
+            if positions or expired:
                 session.refresh_context(document)
             session.changed()

@@ -3,7 +3,7 @@
 #define AppExeName "RaSoatTiengViet.exe"
 #define WebViewInstaller "WebView2Setup.exe"
 #ifndef PackageVersion
-  #define PackageVersion "1.1.9"
+  #define PackageVersion "1.1.9.1"
 #endif
 
 ; Dùng đường dẫn mặc định khi biên dịch trong Inno Setup Compiler.

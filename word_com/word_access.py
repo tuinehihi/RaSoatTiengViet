@@ -168,18 +168,19 @@ def jump_to_word(identity, expected_text, target, *, open_file=False, selection_
 def same_identity(left, right):
     return os.path.normcase(os.path.normpath(left)) == os.path.normcase(os.path.normpath(right))
 
-@serialized_word
-def word_issue_locations(identity, expected_text, anchors):
-    """Read page and line at each issue without moving the user selection."""
+@serialized_word(priority=20)
+def word_issue_locations(identity, expected_text, anchors, *, repaginate=True):
+    """Read page and line without moving selection. None means a stale snapshot."""
     if not anchors:
         return {}
     with word_com() as client:
         doc = active_word_document(client, identity)
         if doc is None or not same_identity(str(doc.FullName), identity) or content_text(doc) != expected_text:
             LOG.info('LIVE_LAYOUT_SNAPSHOT_MISMATCH')
-            return {}
-        with suppress(Exception):
-            doc.Repaginate()
+            return None
+        if repaginate:
+            with suppress(Exception):
+                doc.Repaginate()
         index = WordTextIndex(expected_text, int(doc.Content.Start))
         positions = {}
         for key, target in anchors.items():

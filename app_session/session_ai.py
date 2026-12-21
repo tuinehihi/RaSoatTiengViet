@@ -17,7 +17,7 @@ class SessionAI:
         """Cancel stale work and retain safely relocated suggestions."""
         self.cancel_ai.set()
         self.cancel_ai = Event()
-        self.layout = {}
+        previous_layout, self.layout = self.layout, {}
         self.layout_pending = None
         self.layout_requested.clear()
         self.review_parts = tuple(segments(self.doc.parts)) if self.doc else ()
@@ -42,9 +42,17 @@ class SessionAI:
                     if old_key in dismissed:
                         dismissed.add(new_key)
                     self.issue_registry.rebind(old_key, new_key)
+                    # Keep the last display coordinates during live reflow.
+                    # Navigation and edits always verify the current Word range.
+                    if (self.doc.word_text is not None and old_part.paragraph == part.paragraph
+                            and (old_part, old_edit) in previous_layout):
+                        self.layout[part, edit] = previous_layout[old_part, old_edit]
                     retained.append((part, edit))
                 self.model_rows[stage] = retained
             self.refresh_context(self.doc)
+            if self.doc.word_text is not None:
+                queue_layout(self, self.doc, self.cancel_ai,
+                             [row for group in self.model_rows.values() for row in group])
         else:
             self.context = []
             self.issue_registry.clear()

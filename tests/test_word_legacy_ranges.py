@@ -50,6 +50,22 @@ class LegacyTests(unittest.TestCase):
         # The cell mark '\r\x07' is one Word position, so raw and Word offsets differ.
         self.assertEqual(doc.selected[0], doc.position(doc.raw.index('chinh')))
 
+    @patch('word_com.word_com_ranges.prefix_boundary', side_effect=AssertionError('slow search'))
+    def test_hidden_text_before_repeated_table_cells(self, slow):
+        doc = LegacyWord('\x01\x01\x01ro\rsai\r\x07sai\r\x07\r\x07'
+                         '\r\x07sai sai\r\x07\r\x07abc\rsai\r\x07sai\r\x07\r\x07After sai\r')
+        for paragraph, offset, expected, start in (
+            (2, 0, 'sai', 6), (3, 0, 'sai', 10),
+            (6, 0, 'sai sai', 16), (6, 4, 'sai sai', 20),
+            (9, 0, 'sai', 29), (10, 0, 'sai', 33),
+            (12, 6, 'After sai', 44),
+        ):
+            with self.subTest(paragraph=paragraph, offset=offset):
+                result = navigate_word_range(doc, paragraph, offset, 'sai', expected)
+                self.assertIn(result, ('OK', 'OK_BACKGROUND'))
+                self.assertEqual(doc.selected, (start, start + 3))
+        slow.assert_not_called()
+
     def test_layout(self):
         self.assertEqual(word_range_information(LegacyWord('chinh\r'), {'a': 0}), {'a': (2, 7)})
 
