@@ -7,6 +7,7 @@ import json
 import shutil
 import subprocess
 import unittest
+from unittest.mock import Mock
 import zipfile
 
 from updater import github
@@ -155,9 +156,17 @@ class ServiceTests(unittest.TestCase):
 
     def test_start_downloads_writes_plan_and_launches(self):
         launched, closed = [], []
+        def launch(args, **kwargs):
+            launched.append(args)
+            self.assertFalse(kwargs["creationflags"] & 0x8)
+            self.assertTrue(kwargs["creationflags"] & 0x08000000)
+            plan = json.loads(Path(args[-1]).read_text(encoding="utf-8"))
+            Path(plan["ready"]).touch()
+            return Mock()
+
         with TemporaryDirectory() as folder:
             updater = Updater(folder, frozen=True, client=FakeClient(manifest()),
-                              launcher=lambda args, **kw: launched.append(args))
+                              launcher=launch)
             updater.check(wait=True)
             self.assertTrue(updater.start(on_ready=lambda: closed.append(True), wait=True))
             plan = json.loads((Path(folder) / "updates" / "9.0.0" / "plan.json").read_text(encoding="utf-8"))
@@ -166,6 +175,28 @@ class ServiceTests(unittest.TestCase):
             self.assertEqual(read_installed(Path(folder) / "components.json", "x")["_base"], APP_VERSION)
             self.assertIn("-PlanPath", launched[0])
             self.assertEqual((closed, updater.state()["phase"]), ([True], "applying"))
+
+    def test_silent_exit_does_not_close_app_or_reuse_old_signal(self):
+        with TemporaryDirectory() as folder:
+            work = Path(folder) / "updates" / "9.0.0"
+            work.mkdir(parents=True)
+            (work / "updater.ready").touch()
+            process = Mock()
+            process.poll.return_value = 0
+            updater = Updater(folder, frozen=True, client=FakeClient(manifest()),
+                              launcher=Mock(return_value=process))
+            updater.check(wait=True)
+            close = Mock()
+            updater.start(on_ready=close, wait=True)
+            close.assert_not_called()
+            self.assertEqual(updater.state()["phase"], "error")
+
+    def test_manual_patch_overrides_stale_app_entry(self):
+        with TemporaryDirectory() as folder:
+            updater = Updater(folder, frozen=True, client=FakeClient(manifest(APP_VERSION)))
+            updater.installed_path.write_text('{"app":"1.1.9"}', encoding="utf-8")
+            updater.check(wait=True)
+            self.assertEqual(updater.state()["phase"], "latest")
 
 
 class ApplyScriptTests(unittest.TestCase):

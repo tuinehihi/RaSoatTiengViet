@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import threading
+import time
 
 from common.paths import APP_DIR, FROZEN, RESOURCE_DIR
 from updater import github
@@ -16,7 +17,8 @@ from updater.manifest import INSTALLED_NAME, is_newer, load_manifest, pending, r
 from updater.version import APP_VERSION, EXE_NAME
 
 SCRIPT_NAME = "apply_update.ps1"
-_NO_WINDOW = 0x08000000 | 0x00000008 | 0x00000200  # CREATE_NO_WINDOW | DETACHED_PROCESS | NEW_PROCESS_GROUP
+# DETACHED_PROCESS can make Windows PowerShell exit before it reads the script.
+_NO_WINDOW = 0x08000000 | 0x00000200  # CREATE_NO_WINDOW | CREATE_NEW_PROCESS_GROUP
 # Phần bắt buộc của bản này và phần đã bỏ, để nhắc khi cài chưa đủ (không cần mạng).
 # Parts this version needs and parts it retired, for an offline reminder after a partial update.
 REQUIRED = ("tools/llama.cpp/llama-server.exe", "models/nrl-spell-onnx/config.json", "models/gguf")
@@ -87,6 +89,8 @@ class Updater:
             data = self._client.fetch_manifest(release)
             version, components = load_manifest(data)
             installed = read_installed(self.installed_path, APP_VERSION)
+            # A manual EXE patch can leave an older app entry in components.json.
+            installed["app"] = APP_VERSION
             todo = pending(components, installed)
             # Thư mục đã bỏ mà máy vẫn còn / Retired folders still on disk.
             gone = [target for target in removals(data) if (self._app_dir / target).exists()]
@@ -145,10 +149,24 @@ class Updater:
                 steps.append({"name": item.name, "kind": item.kind, "since": item.since,
                               "source": str(path), "target": str(self._app_dir / Path(item.target))})
             plan = self._write_plan(folder, steps, [str(self._app_dir / Path(target)) for target in gone])
-            self._set(phase="applying", done=finished, message="Đang đóng ứng dụng để cài bản mới…")
-            self._launch(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
-                          "-File", str(folder / SCRIPT_NAME), "-PlanPath", str(plan)],
-                         creationflags=_NO_WINDOW, close_fds=True)
+            self._set(phase="applying", done=finished, message="Đang khởi động trình cập nhật…")
+            ready = folder / "updater.ready"
+            ready.unlink(missing_ok=True)
+            process = self._launch(
+                ["powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden",
+                 "-File", str(folder / SCRIPT_NAME), "-PlanPath", str(plan)],
+                creationflags=_NO_WINDOW, close_fds=True,
+                env=dict(os.environ, PYINSTALLER_RESET_ENVIRONMENT="1"))
+            # A successful Popen alone does not mean PowerShell ran the script.
+            deadline = time.monotonic() + 30
+            while not ready.is_file():
+                if process.poll() is not None:
+                    raise RuntimeError("Trình cập nhật đã thoát trước khi sẵn sàng. Hãy thử lại.")
+                if time.monotonic() >= deadline:
+                    process.kill()
+                    process.wait()
+                    raise TimeoutError("Trình cập nhật không phản hồi. Hãy thử lại.")
+                time.sleep(0.1)
         except Exception as exc:
             self._set(phase="error", message=f"Chưa cập nhật được: {exc}")
             return
@@ -163,7 +181,8 @@ class Updater:
         shutil.copyfile(RESOURCE_DIR / "updater" / SCRIPT_NAME, folder / SCRIPT_NAME)
         plan = folder / "plan.json"
         plan.write_text(json.dumps({
-            "pid": os.getpid(), "app_dir": str(self._app_dir), "exe": EXE_NAME,
+            "pid": os.getpid(), "ready": str(folder / "updater.ready"),
+            "app_dir": str(self._app_dir), "exe": EXE_NAME,
             "installed": str(self.installed_path), "cleanup": str(folder),
             "log": str(self._app_dir / "logs" / "update.log"), "steps": steps, "remove": list(remove),
         }, ensure_ascii=False, indent=2), encoding="utf-8")

@@ -125,7 +125,14 @@ function Install-Zip($Step) {
 $failed = $null
 try {
     Write-UpdateLog "Bắt đầu cập nhật, chờ tiến trình $($plan.pid) thoát."
-    if ($plan.pid) { try { Wait-Process -Id $plan.pid -Timeout 180 -ErrorAction Stop } catch { } }
+    if ($plan.ready) {
+        $parentProcess = Get-Process -Id $plan.pid -ErrorAction Stop
+        [IO.File]::WriteAllText($plan.ready, 'ready', $Utf8)
+        if (-not $parentProcess.WaitForExit(180000)) {
+            Write-UpdateLog 'Ứng dụng vẫn đang chạy. Đã hủy cập nhật.'
+            exit 1
+        }
+    } elseif ($plan.pid) { try { Wait-Process -Id $plan.pid -Timeout 180 -ErrorAction Stop } catch { } }
     foreach ($step in $plan.steps) {
         Write-UpdateLog "Cài $($step.name) ($($step.since)) -> $($step.target)"
         if ($step.sources) { $step | Add-Member -Force source (Join-Parts $step) }
@@ -152,6 +159,8 @@ try {
 
 # Bộ cài: chỉ trả mã lỗi, Inno tự báo / Installer: just return the exit code, Inno reports it.
 if ($plan.relaunch -eq $false) { if ($failed) { exit 1 } else { exit 0 } }
+# Before signalling readiness the original app is still running.
+if ($failed -and $plan.ready -and -not (Test-Path -LiteralPath $plan.ready)) { exit 1 }
 # Cập nhật: luôn mở lại ứng dụng / Update: always relaunch the app.
 $exe = Join-Path $plan.app_dir $plan.exe
 if (Test-Path -LiteralPath $exe) { Start-Process -FilePath $exe -WorkingDirectory $plan.app_dir }
