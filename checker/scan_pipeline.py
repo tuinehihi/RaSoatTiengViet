@@ -1,4 +1,5 @@
 """Bounded prefetch for independent local inference and downstream review."""
+from collections import deque
 from concurrent.futures import ThreadPoolExecutor
 from time import monotonic
 from language.grammar_checks import LOG
@@ -17,8 +18,8 @@ def batches(pending, count, budget=1350):
         yield batch
 
 
-def prefetch(groups, detect, cancelled, enabled=True):
-    """One producer, one pending batch; never run two requests on one model."""
+def prefetch(groups, detect, cancelled, enabled=True, workers=1):
+    """Keep `workers` batches in flight and yield them in order; use 1 unless the model serves parallel requests."""
     if not enabled:
         for group in groups:
             if cancelled.is_set():
@@ -26,20 +27,28 @@ def prefetch(groups, detect, cancelled, enabled=True):
             yield group, detect(group)
         return
     iterator = iter(groups)
-    with ThreadPoolExecutor(max_workers=1, thread_name_prefix='Detect') as pool:
-        group = next(iterator, None)
-        future = pool.submit(detect, group) if group and not cancelled.is_set() else None
+    with ThreadPoolExecutor(max_workers=workers, thread_name_prefix='Detect') as pool:
+        waiting = deque()
+
+        def fill():
+            while len(waiting) < workers and not cancelled.is_set():
+                group = next(iterator, None)
+                if not group:
+                    return
+                waiting.append((group, pool.submit(detect, group)))
+
         try:
-            while future is not None and not cancelled.is_set():
+            fill()
+            while waiting and not cancelled.is_set():
+                group, future = waiting[0]
                 result = future.result()
                 if cancelled.is_set():
                     return
-                current = group
-                group = next(iterator, None)
-                future = pool.submit(detect, group) if group else None
-                yield current, result
+                waiting.popleft()
+                fill()
+                yield group, result
         finally:
-            if future is not None:
+            for _, future in waiting:
                 future.cancel()
 
 

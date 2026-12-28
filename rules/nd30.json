@@ -1,0 +1,369 @@
+{
+  "schema": 1,
+  "id": "nd30",
+  "name": "Hành chính",
+  "reference": "30/2020/NĐ-CP",
+  "version": "0.2.0-draft",
+  "effective_from": "2020-03-05",
+  "source": "https://datafiles.chinhphu.vn/cpp/files/vbpq/2020/03/30.signed.pdf",
+  "status": "draft",
+  "enabled": false,
+  "approval": {"by": null, "date": null, "sha256": null},
+  "scope": "Văn bản hành chính khổ A4: văn bản có tên loại và công văn. Chưa bao phủ bản sao và mẫu riêng tại Phụ lục III.",
+  "doc_types": {"named": "Văn bản có tên loại", "letter": "Công văn"},
+  "tolerance": {"mm": 0.1, "pt": 0},
+  "rules": [
+    {
+      "id": "nd30.page.paper", "role": "section", "status": "draft", "severity": "error",
+      "checks": {"width_mm": {"equals": 210}, "height_mm": {"equals": 297}, "orientation": {"equals": "portrait"}},
+      "fix": [], "exceptions": ["landscape_table"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục I, khoản 1 và 2", "page": 21},
+      "note": "Kích thước tính theo chiều dọc; trang ngang thì hoán đổi rộng và cao trước khi so."
+    },
+    {
+      "id": "nd30.page.margins", "role": "section", "status": "draft", "severity": "error",
+      "when": {"orientation": "portrait"},
+      "checks": {
+        "margin_top_mm": {"min": 20, "max": 25, "default": 20},
+        "margin_bottom_mm": {"min": 20, "max": 25, "default": 20},
+        "margin_left_mm": {"min": 30, "max": 35, "default": 30},
+        "margin_right_mm": {"min": 15, "max": 20, "default": 15}
+      },
+      "fix": ["margin_top_mm", "margin_bottom_mm", "margin_left_mm", "margin_right_mm"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục I, khoản 3", "page": 21},
+      "note": "Quy định không nêu riêng lề cho trang ngang nên trang ngang không kiểm lề."
+    },
+    {
+      "id": "nd30.text.font", "role": "document", "status": "draft", "severity": "error",
+      "checks": {"font": {"equals": "Times New Roman"}, "color": {"equals": "000000"}},
+      "fix": ["font", "color"], "exceptions": ["urgency_mark", "hyperlink", "symbol_font"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục I, khoản 4", "page": 21},
+      "note": "Màu tự động của Word được coi là đen. Ngoại lệ hyperlink và phông ký hiệu là lựa chọn kỹ thuật, không có trong quy định."
+    },
+    {
+      "id": "nd30.page_number", "role": "page_number", "status": "draft", "severity": "error",
+      "checks": {
+        "size_pt": {"min": 13, "max": 14, "default": 13}, "italic": {"equals": false}, "align": {"equals": "center"},
+        "position": {"equals": "header"}, "number_format": {"equals": "decimal"}, "start": {"equals": 1},
+        "hide_on_first_page": {"equals": true}
+      },
+      "fix": ["size_pt", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục I, khoản 7; Mục V, STT 14", "page": 21}
+    },
+    {
+      "id": "nd30.national_header", "role": "national_header", "status": "draft", "severity": "error", "required": true,
+      "checks": {
+        "text": {"values": ["CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM", "CỘNG HOÀ XÃ HỘI CHỦ NGHĨA VIỆT NAM"]},
+        "case": {"equals": "upper"}, "size_pt": {"min": 12, "max": 13, "default": 12},
+        "bold": {"equals": true}, "italic": {"equals": false}, "position": {"equals": "top_right"}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 1, điểm a; Mục V, STT 1", "page": 21},
+      "note": "Chấp nhận cả hai cách đặt dấu HÒA và HOÀ vì chính nghị định dùng cả hai (trang 21 và 32)."
+    },
+    {
+      "id": "nd30.motto", "role": "motto", "status": "draft", "severity": "error", "required": true,
+      "checks": {
+        "text": {"equals": "Độc lập - Tự do - Hạnh phúc"}, "case": {"equals": "lower"},
+        "size_pt": {"min": 13, "max": 14, "default": 13}, "bold": {"equals": true}, "italic": {"equals": false},
+        "align": {"equals": "center"}, "line_below": {"equals": true}, "line_ratio": {"equals": 1},
+        "line_spacing": {"equals": 1}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 1, điểm b và c; Mục V, STT 1", "page": 21}
+    },
+    {
+      "id": "nd30.agency_parent", "role": "agency_parent", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 12, "max": 13, "default": 12},
+        "bold": {"equals": false}, "italic": {"equals": false}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 2, điểm b; Mục V, STT 2", "page": 22},
+      "note": "Quy định ghi kiểu chữ đứng, không ghi đậm; hiểu là không đậm. Không bắt buộc vì chỉ có khi có cơ quan chủ quản."
+    },
+    {
+      "id": "nd30.agency_issuer", "role": "agency_issuer", "status": "draft", "severity": "error", "required": true,
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 12, "max": 13, "default": 12},
+        "bold": {"equals": true}, "italic": {"equals": false}, "align": {"equals": "center"},
+        "line_below": {"equals": true}, "line_ratio": {"min": 0.333, "max": 0.5}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 2, điểm b; Mục V, STT 2", "page": 22}
+    },
+    {
+      "id": "nd30.document_number", "role": "document_number", "status": "draft", "severity": "error", "required": true,
+      "checks": {
+        "size_pt": {"equals": 13}, "italic": {"equals": false}, "align": {"equals": "center"},
+        "pattern": {"equals": "^Số:\\s*(0[1-9]|[1-9][0-9]+)/\\S+$"}
+      },
+      "fix": ["size_pt", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 3, điểm c; Mục V, STT 3", "page": 23},
+      "note": "Bản thảo chưa điền số thì báo cần xem lại, không báo sai. Không tự sửa số và ký hiệu."
+    },
+    {
+      "id": "nd30.issue_place_date", "role": "issue_place_date", "status": "draft", "severity": "error", "required": true,
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 13, "max": 14, "default": 13},
+        "italic": {"equals": true}, "align": {"equals": "center"},
+        "pattern": {"equals": "^.+, ngày (0[1-9]|[12][0-9]|3[01]) tháng (0[12]|0?[3-9]|1[0-2]) năm [0-9]{4}$"}
+      },
+      "fix": ["size_pt", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 4, điểm b và c; Mục V, STT 4", "page": 23},
+      "note": "Chỉ ngày nhỏ hơn 10 và tháng 1, 2 bắt buộc có số 0. Bản thảo chưa điền ngày thì báo cần xem lại."
+    },
+    {
+      "id": "nd30.document_type", "role": "document_type", "status": "draft", "severity": "error", "required": true,
+      "applies_to": ["named"],
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 13, "max": 14, "default": 14},
+        "bold": {"equals": true}, "italic": {"equals": false}, "align": {"equals": "center"}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 5, điểm b; Mục V, STT 5a", "page": 24}
+    },
+    {
+      "id": "nd30.subject", "role": "subject", "status": "draft", "severity": "error", "required": true,
+      "applies_to": ["named"],
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 13, "max": 14, "default": 14},
+        "bold": {"equals": true}, "italic": {"equals": false}, "align": {"equals": "center"},
+        "line_below": {"equals": true}, "line_ratio": {"min": 0.333, "max": 0.5}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 5, điểm b; Mục V, STT 5a", "page": 24}
+    },
+    {
+      "id": "nd30.letter_subject", "role": "letter_subject", "status": "draft", "severity": "error", "required": true,
+      "applies_to": ["letter"],
+      "checks": {
+        "pattern": {"equals": "^V/v\\s"}, "case": {"equals": "lower"},
+        "size_pt": {"min": 12, "max": 13, "default": 12}, "bold": {"equals": false}, "italic": {"equals": false},
+        "align": {"equals": "center"}, "gap_before_pt": {"equals": 6}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 5, điểm b; Mục V, STT 5b", "page": 24}
+    },
+    {
+      "id": "nd30.legal_basis", "role": "legal_basis", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 13, "max": 14, "default": 14},
+        "italic": {"equals": true}, "pattern": {"equals": "[;.]$"}
+      },
+      "fix": ["size_pt", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 6, điểm a", "page": 24},
+      "note": "Mỗi căn cứ kết thúc bằng dấu chấm phẩy, căn cứ cuối bằng dấu chấm. Dấu câu chỉ báo, không tự sửa."
+    },
+    {
+      "id": "nd30.heading.part_label", "role": "heading", "variant": "part_label", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 13, "max": 14, "default": 14}, "bold": {"equals": true},
+        "italic": {"equals": false}, "align": {"equals": "center"}, "number_format": {"equals": "upperRoman"}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 6, điểm đ; Mục V, STT 6", "page": 25},
+      "note": "Áp dụng cho dòng Phần và Chương."
+    },
+    {
+      "id": "nd30.heading.part_title", "role": "heading", "variant": "part_title", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 13, "max": 14, "default": 14}, "bold": {"equals": true},
+        "italic": {"equals": false}, "align": {"equals": "center"}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 6, điểm đ; Mục V, STT 6", "page": 25}
+    },
+    {
+      "id": "nd30.heading.section_label", "role": "heading", "variant": "section_label", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 13, "max": 14, "default": 14}, "bold": {"equals": true},
+        "italic": {"equals": false}, "align": {"equals": "center"}, "number_format": {"equals": "decimal"}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 6, điểm đ; Mục V, STT 6a", "page": 25},
+      "note": "Áp dụng cho dòng Mục và Tiểu mục."
+    },
+    {
+      "id": "nd30.heading.section_title", "role": "heading", "variant": "section_title", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 13, "max": 14, "default": 14}, "bold": {"equals": true},
+        "italic": {"equals": false}, "align": {"equals": "center"}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 6, điểm đ; Mục V, STT 6a", "page": 25}
+    },
+    {
+      "id": "nd30.heading.roman_section", "role": "heading", "variant": "roman_section", "status": "draft", "severity": "warning",
+      "checks": {
+        "size_pt": {"min": 13, "max": 14, "default": 14}, "bold": {"equals": true}, "italic": {"equals": false}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục V, STT 6b", "page": 33},
+      "note": "Số thứ tự và tiêu đề mục (I, II, III) khi bố cục theo phần, mục, khoản, điểm. OCR không rõ cột loại chữ nên chưa đưa quy tắc in hoa; cần đọc PDF."
+    },
+    {
+      "id": "nd30.heading.article", "role": "heading", "variant": "article", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"same_as": "paragraph"}, "bold": {"equals": true},
+        "italic": {"equals": false}, "indent_first_mm": {"values": [10, 12.7], "default": 12.7},
+        "pattern": {"equals": "^Điều [0-9]+\\."}
+      },
+      "fix": ["size_pt", "bold", "italic", "indent_first_mm"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 6, điểm đ; Mục V, STT 6a", "page": 25}
+    },
+    {
+      "id": "nd30.heading.clause_title", "role": "heading", "variant": "clause_title", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"same_as": "paragraph"}, "bold": {"equals": true},
+        "italic": {"equals": false}, "pattern": {"equals": "^[0-9]+\\."}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 6, điểm đ; Mục V, STT 6", "page": 25},
+      "note": "Chỉ áp dụng cho khoản có tiêu đề nằm trên dòng riêng. Khoản và điểm không có tiêu đề theo quy tắc lời văn."
+    },
+    {
+      "id": "nd30.paragraph", "role": "paragraph", "status": "draft", "severity": "error",
+      "checks": {
+        "size_pt": {"min": 13, "max": 14, "default": 14}, "italic": {"equals": false}, "align": {"equals": "justify"},
+        "indent_first_mm": {"values": [10, 12.7], "default": 12.7}, "paragraph_gap_pt": {"min": 6, "default": 6},
+        "line_spacing": {"min": 1, "max": 1.5, "default": 1.15}
+      },
+      "fix": ["size_pt", "align", "indent_first_mm", "paragraph_gap_pt", "line_spacing"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 6, điểm e; Mục V, STT 6", "page": 25},
+      "note": "Thụt đầu dòng là hai giá trị rời, không phải khoảng. Chữ nghiêng trong lời văn chỉ báo để không xóa phần nhấn mạnh có chủ ý. Giãn dòng Exactly hoặc At least chuyển sang cần xem lại."
+    },
+    {
+      "id": "nd30.signer_authority", "role": "signer_authority", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 13, "max": 14, "default": 14},
+        "bold": {"equals": true}, "italic": {"equals": false}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 7, điểm b và đ; Mục V, STT 7", "page": 26},
+      "note": "Dòng có TM., Q., KT., TL., TUQ. Không kiểm hoặc sửa thẩm quyền ký."
+    },
+    {
+      "id": "nd30.signer_role", "role": "signer_role", "status": "draft", "severity": "error", "required": true,
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 13, "max": 14, "default": 14},
+        "bold": {"equals": true}, "italic": {"equals": false}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 7, điểm đ; Mục V, STT 7", "page": 26}
+    },
+    {
+      "id": "nd30.signer_name", "role": "signer_name", "status": "draft", "severity": "error", "required": true,
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 13, "max": 14, "default": 14},
+        "bold": {"equals": true}, "italic": {"equals": false}, "align": {"equals": "center"}
+      },
+      "fix": ["size_pt", "bold", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 7, điểm đ; Mục V, STT 7", "page": 27}
+    },
+    {
+      "id": "nd30.addressee", "role": "addressee", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 13, "max": 14, "default": 14},
+        "italic": {"equals": false}
+      },
+      "fix": ["size_pt", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 9, điểm d (ô số 9a); Mục V, STT 8a", "page": 28},
+      "note": "Kính gửi và các nơi nhận. Dùng cho công văn, và Tờ trình, Báo cáo gửi cấp trên."
+    },
+    {
+      "id": "nd30.recipient.label", "role": "recipient", "variant": "label", "status": "draft", "severity": "error", "required": true,
+      "checks": {
+        "pattern": {"equals": "^Nơi nhận:$"}, "case": {"equals": "lower"}, "size_pt": {"equals": 12},
+        "bold": {"equals": true}, "italic": {"equals": true}, "align": {"equals": "left"}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 9, điểm d (ô số 9b); Mục V, STT 8b", "page": 28}
+    },
+    {
+      "id": "nd30.recipient.list", "role": "recipient", "variant": "list", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"equals": 11}, "italic": {"equals": false}, "align": {"equals": "left"},
+        "pattern": {"equals": "[;.]$"}
+      },
+      "fix": ["size_pt", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục II, khoản 9, điểm d (ô số 9b); Mục V, STT 8b", "page": 28},
+      "note": "Mỗi dòng kết thúc bằng dấu chấm phẩy, dòng Lưu bằng dấu chấm. Gạch đầu dòng có thể là danh sách tự động của Word."
+    },
+    {
+      "id": "nd30.appendix.label", "role": "appendix", "variant": "label", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"equals": 14}, "bold": {"equals": true}, "italic": {"equals": false},
+        "align": {"equals": "center"}, "number_format": {"equals": "upperRoman"}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục III, khoản 1, điểm a và b; Mục V, STT 9", "page": 28},
+      "note": "Chỉ bắt buộc đánh số La Mã khi có từ hai phụ lục trở lên."
+    },
+    {
+      "id": "nd30.appendix.title", "role": "appendix", "variant": "title", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 13, "max": 14, "default": 14}, "bold": {"equals": true},
+        "italic": {"equals": false}, "align": {"equals": "center"}
+      },
+      "fix": ["size_pt", "bold", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục III, khoản 1, điểm b; Mục V, STT 9", "page": 28}
+    },
+    {
+      "id": "nd30.appendix.reference", "role": "appendix", "variant": "reference", "status": "draft", "severity": "error",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 13, "max": 14, "default": 14}, "italic": {"equals": true},
+        "align": {"equals": "center"}
+      },
+      "fix": ["size_pt", "italic", "align"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục III, khoản 1, điểm c", "page": 28}
+    },
+    {
+      "id": "nd30.appendix.page_number", "role": "appendix", "variant": "page_number", "status": "draft", "severity": "warning",
+      "checks": {"start": {"equals": 1}},
+      "fix": [],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục III, khoản 1, điểm đ", "page": 29},
+      "note": "Mỗi phụ lục đánh số trang riêng. Chỉ báo vì sửa phải thay đổi section."
+    },
+    {
+      "id": "nd30.urgency_mark", "role": "urgency_mark", "status": "draft", "severity": "warning",
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 13, "max": 14, "default": 13}, "bold": {"equals": true},
+        "italic": {"equals": false}
+      },
+      "fix": [],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục III, khoản 2, điểm b; Mục V, STT 10", "page": 29},
+      "note": "Là con dấu nên chỉ báo, không sửa."
+    },
+    {
+      "id": "nd30.circulation_mark", "role": "circulation_mark", "status": "draft", "severity": "warning",
+      "checks": {
+        "case": {"equals": "upper"}, "size_pt": {"min": 13, "max": 14, "default": 13}, "bold": {"equals": true},
+        "italic": {"equals": false}
+      },
+      "fix": [],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục III, khoản 2, điểm c; Mục V, STT 13", "page": 30}
+    },
+    {
+      "id": "nd30.drafter_code", "role": "drafter_code", "status": "draft", "severity": "warning",
+      "checks": {"size_pt": {"equals": 11}, "italic": {"equals": false}},
+      "fix": ["size_pt", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục III, khoản 3; Mục V, STT 11", "page": 30}
+    },
+    {
+      "id": "nd30.contact_details", "role": "contact_details", "status": "draft", "severity": "warning",
+      "checks": {
+        "case": {"equals": "lower"}, "size_pt": {"min": 11, "max": 12, "default": 11}, "italic": {"equals": false}
+      },
+      "fix": ["size_pt", "italic"],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục III, khoản 4; Mục V, STT 12", "page": 30}
+    },
+    {
+      "id": "nd30.consistency.header_sizes", "role": "document", "variant": "header_sizes", "status": "draft", "severity": "warning",
+      "checks": {"header_sizes_pt": {"values": [[12, 13, 13], [13, 14, 14]]}},
+      "fix": [],
+      "citation": {"clause": "Phụ lục I, Phần I, Mục V, chú thích 1", "page": 32},
+      "note": "Bộ cỡ chữ Quốc hiệu, Tiêu ngữ, địa danh và ngày tháng. Quy định nêu hai bộ này làm ví dụ cho yêu cầu tăng giảm thống nhất, nên chỉ cảnh báo."
+    }
+  ]
+}

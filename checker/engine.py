@@ -57,8 +57,7 @@ def request_ollama(endpoint, payload=None, timeout=8):
     """Send a local-only HTTP request to Ollama."""
     # Mô hình llama.cpp đi đường riêng / llama.cpp models take their own route.
     if endpoint == "/api/generate" and llamacpp.is_llamacpp((payload or {}).get("model")):
-        with _GENERATE_GATE:
-            return llamacpp.SERVER.generate(payload, timeout)
+        return llamacpp.SERVER.generate(payload, timeout)
     data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
     request = Request(
         "http://127.0.0.1:11434" + endpoint, data=data,
@@ -359,7 +358,7 @@ def _rust_anything_correction_preview_rs():
     native_preview = native.correction_preview
     def safe_preview(excerpt, edit):
         # Keep native acceleration for spelling; grammar uses the new exact delta.
-        if edit.kind in {"thieu_tu", "thua_tu"}:
+        if edit.kind in {"thieu_tu", "thua_tu", "trinh_bay"}:
             return python_preview(excerpt, edit)
         return native_preview(excerpt, edit)
     globals()["correction_preview"] = safe_preview

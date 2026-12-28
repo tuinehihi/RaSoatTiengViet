@@ -20,4 +20,10 @@ for (const [mode, row, expected] of checks) {
   vm.runInContext(`latest = {mode: ${JSON.stringify(mode)}}`, ctx);
   assert.equal(vm.runInContext('canNavigate(testRow)', ctx), expected);
 }
+// Dấu cách thừa có hai vế giống nhau nhưng vẫn áp dụng được / Extra spaces apply although both sides match.
+for (const [kind, expected] of [['trinh_bay', true], ['chinh_ta', false]]) {
+  ctx.testRow = {paragraph: 1, anchor: 0, can_navigate: true, issue_id: 'x', kind, original: 'a b', suggestion: 'a b'};
+  vm.runInContext('latest = {mode: "word"}', ctx);
+  assert.equal(vm.runInContext('canApply(testRow)', ctx), expected);
+}
 console.log(`${checks.length}/${checks.length} UI navigation eligibility tests passed`);

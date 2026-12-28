@@ -37,6 +37,25 @@ class Desktop:
     def apply_suggestions(self, scope, issue_ids):
         return self._session.apply_suggestions(scope, issue_ids)
 
+    # Thể thức văn bản / Document formatting
+    def format_state(self):
+        return self._session.format.state()
+
+    def format_preview(self, version, group=None, issue_id=None):
+        return self._session.format.preview(version, group, issue_id)
+
+    def format_save(self, version, group=None, issue_id=None):
+        return self._session.format.save(version, group, issue_id)
+
+    def format_dismiss(self, version, group):
+        return self._session.format.dismiss(version, group)
+
+    def format_navigate(self, version, group, issue_id):
+        return self._session.format.navigate(version, group, issue_id)
+
+    def format_undo(self):
+        return self._session.format.undo()
+
     def confirm_correct(self, scope, key):
         return self._session.confirm_correct(scope, key)
 

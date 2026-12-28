@@ -186,6 +186,17 @@ class PipelineTests(unittest.TestCase):
         cancel.set()
         self.assertEqual(list(stream),[])
 
+    def test_prefetch_two_workers_overlap_and_keep_order(self):
+        second = Event()
+        def detect(group):
+            if group == ['A']:
+                self.assertTrue(second.wait(2))  # chỉ qua khi lô B chạy song song / passes only if batch B overlaps
+            else:
+                second.set()
+            return group[0]
+        stream = prefetch(iter([['A'],['B'],['C']]), detect, Event(), workers=2)
+        self.assertEqual([result for _, result in stream], ['A', 'B', 'C'])
+
     def test_bounded_batching(self):
         self.assertEqual(list(batches(['abc','de','fghi'],2,5)),[['abc','de'],['fghi']])
 

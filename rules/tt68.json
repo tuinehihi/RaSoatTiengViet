@@ -1,0 +1,17 @@
+{
+  "schema": 1,
+  "id": "tt68",
+  "name": "Quân đội",
+  "reference": "68/2023/TT-BQP",
+  "version": "0.2.0-draft",
+  "effective_from": null,
+  "source": null,
+  "status": "locked",
+  "enabled": false,
+  "approval": {"by": null, "date": null, "sha256": null},
+  "scope": "Chưa xác định",
+  "doc_types": {"named": "Văn bản có tên loại", "letter": "Công văn"},
+  "tolerance": {"mm": 0.1, "pt": 0},
+  "rules": [],
+  "pending_reason": "Chưa có toàn văn và phụ lục kỹ thuật được xác minh; không kế thừa NĐ30."
+}

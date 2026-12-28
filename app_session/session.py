@@ -12,6 +12,8 @@ from word_com.word_edits import apply_groups, edit_groups
 from app_session.issue_registry import IssueRegistry, navigation_result
 from app_session.issue_rows import row_key
 from app_session.session_ai import SessionAI
+from app_session.session_format import FormatReview
+from standards.profile_loader import PROFILE_IDS
 from app_session.layout_pipeline import layout_loop
 from ai import llamacpp
 from ai.spelling import SPELL_MODELS, VIT5_MODEL, LocalCorrector, default_spell_model, installed, make_corrector
@@ -75,6 +77,8 @@ class Session(SessionAI):
         self.spell_model = default_spell_model(APP_DIR)  # ProtonX → NRL → Nôm → Ollama
         self.missing_model = "auto"
         self.dark_mode = False
+        self.standard = "nd30"  # chuẩn thể thức người dùng chọn / the formatting standard the user picks
+        self.dictionary_rules = self.layout_check = True
         try:
             saved = json.loads(self.settings_path.read_text(encoding="utf-8"))
             saved_spell = saved.get("spell_model") if isinstance(saved, dict) else saved
@@ -85,6 +89,10 @@ class Session(SessionAI):
                 self.missing_model = VIT5_MODEL
             if isinstance(saved, dict):
                 self.dark_mode = saved.get("dark_mode") is True
+                self.dictionary_rules = saved.get("dictionary_rules") is not False
+                self.layout_check = saved.get("layout_check") is not False
+                if saved.get("standard") in PROFILE_IDS:
+                    self.standard = saved["standard"]
         except (OSError, ValueError, TypeError):
             pass
         self.pin = False
@@ -96,6 +104,7 @@ class Session(SessionAI):
         Thread(target=layout_loop, args=(self,), name="LayoutWorker", daemon=True).start()
         for stage in ("spelling", "ollama"):
             Thread(target=self.ai_loop, args=(stage,), daemon=True).start()
+        self.format = FormatReview(self)
 
     def changed(self):
         self.revision += 1
@@ -116,12 +125,14 @@ class Session(SessionAI):
                 "source": self.doc.name if self.doc else self.path.name if self.path else "",
                 "notes": self.doc.notes if self.doc else (), "status": self.status,
                 "ai_message": ai_message, "ai_complete": self.ai_complete, "layout_pending": laying_out, "rows": self.context,
-                "dismiss_scope": scope, "navigation": self.navigation,
+                "dismiss_scope": scope, "navigation": self.navigation, "format_version": self.format.version,
                 "has_dismissed": bool(self.applied or (self.doc and self.dismissed.get(self.doc.identity))),
                 "settings": {"model": self.model, "models": self.models,
                              "spell_model": self.spell_model,
                              "missing_model": self.missing_model,
                              "ocr": self.ocr, "pin": self.pin, "dark_mode": self.dark_mode,
+                             "dictionary_rules": self.dictionary_rules, "layout_check": self.layout_check,
+                             "standard": self.standard,
                              "model_message": self.model_message,
                              "dictionary_count": self.dictionary_count,
                              "accepted_count": len(self.accepted_terms),
@@ -464,9 +475,3 @@ class Session(SessionAI):
                 self.schedule_ai()
             self.changed()
             return True
-
-
-
-
-
-

@@ -3,7 +3,7 @@
 // Truy c?p ph?n t? DOM v? c?u n?i Python do WebView2 cung c?p.
 const byId = id => document.getElementById(id);
 const api = () => window.pywebview.api;
-const kindName = { chinh_ta: "Chính tả", thieu_tu: "Thiếu từ", thua_tu: "Thừa từ" };
+const kindName = { chinh_ta: "Chính tả", thieu_tu: "Thiếu từ", thua_tu: "Thừa từ", trinh_bay: "Trình bày" };
 // Gi? phi?n b?n tr?ng th?i v? kh?a ?? tr?nh v? l?i giao di?n khi d? li?u ch?a ??i.
 let latest = null;
 let revision = -1;
@@ -15,7 +15,7 @@ let selectedIssue = null;
 let applying = false;
 
 function canApply(row) {
-  return canNavigate(row) && !!row.issue_id && row.original !== row.suggestion;
+  return canNavigate(row) && !!row.issue_id && (row.kind === "trinh_bay" || row.original !== row.suggestion);
 }
 
 async function applySuggestions(scope, rows, bulk) {
@@ -100,7 +100,7 @@ function issueItem(row, scope) {
   const top = element("div", "issue-top");
   const meta = element("div", "issue-meta");
   meta.append(
-    element("span", row.kind === "chinh_ta" ? "kind" : "kind missing", kindName[row.kind]),
+    element("span", row.kind === "chinh_ta" ? "kind" : row.kind === "trinh_bay" ? "kind layout" : "kind missing", kindName[row.kind]),
     element("span", "issue-position", row.position || row.location)
   );
   const copy = element("button", "button text", "Sao chép");
@@ -144,7 +144,8 @@ function issueItem(row, scope) {
   jump.type = "button";
   jump.title = "Chọn vùng lỗi trong Microsoft Word";
   jump.onclick = () => showInWord();
-  actions.append(jump, copy, confirm, dismiss);
+  // Lỗi trình bày không phải từ nên không lưu vào từ điển / Layout issues are not dictionary words.
+  actions.append(jump, copy, ...(row.kind === "trinh_bay" ? [] : [confirm]), dismiss);
   top.append(meta, actions);
   const changes = element("div", "changes");
   // Send the stable issue ID and show the structured backend result.
@@ -184,7 +185,8 @@ function issueItem(row, scope) {
     }
   });
   changes.append(
-    element("span", "original", row.original),
+    // Hiện dấu cách thừa vì hai vế trông giống nhau / Make the extra space visible.
+    element("span", "original", row.original === row.suggestion ? row.original.replace(" ", "␣␣") : row.original),
     element("span", "arrow", "→"),
     element("span", "suggestion", row.suggestion)
   );
@@ -207,18 +209,23 @@ function renderRows() {
   const all = latest.rows;
   const filter = byId("filter").value;
   const rows = filter ? all.filter(row => row.kind === filter) : all;
+  // Thẻ thể thức nằm cùng mục Đề xuất / Formatting cards share this section.
+  const formatCards = window.formatCards?.() ?? 0;
+  const formatShown = !filter || filter === "the_thuc" ? formatCards : 0;
+  const count = all.length + formatCards;
+  byId("format-list").hidden = !formatShown;
   const editable = rows.filter(canApply);
   const applyAll = byId("apply-all");
   const scope = latest.dismiss_scope;
   applyAll.hidden = !editable.length;
   applyAll.title = `Áp dụng ${editable.length} đề xuất Word đang hiển thị`;
   applyAll.onclick = () => applySuggestions(scope, editable, true);
-  byId("total").hidden = !all.length;
-  byId("total").textContent = all.length;
-  byId("filter").disabled = !all.length && !filter;
-  byId("empty").hidden = !!rows.length;
+  byId("total").hidden = !count;
+  byId("total").textContent = count;
+  byId("filter").disabled = !count && !filter;
+  byId("empty").hidden = !!(rows.length + formatShown);
   if (!rows.length) {
-    byId("empty-text").textContent = all.length ? "Không có đề xuất thuộc loại này."
+    byId("empty-text").textContent = count ? "Không có đề xuất thuộc loại này."
       : latest.has_dismissed && (latest.ai_complete || latest.phase === "stopped")
         ? "Không còn đề xuất đang hiển thị."
       : latest.phase === "active" ? (latest.ai_complete
@@ -360,7 +367,7 @@ function render(state) {
   byId("source-controls").hidden = !state.mode;
   byId("follow").disabled = state.mode === "word";
   document.documentElement.dataset.theme = state.settings.dark_mode ? "dark" : "light";
-  for (const setting of ["pin", "ocr", "dark_mode"]) byId(setting).checked = !!state.settings[setting];
+  for (const setting of ["pin", "ocr", "dark_mode", "dictionary_rules", "layout_check"]) byId(setting).checked = !!state.settings[setting];
   // Ch? d?ng l?i c?c l?a ch?n Ollama khi danh s?ch m? h?nh ??i.
   const key = JSON.stringify(state.settings.models);
   if (key !== modelsKey) {
@@ -374,6 +381,7 @@ function render(state) {
   byId("model").value = state.settings.model;
   byId("spell_model").value = state.settings.spell_model;
   byId("missing_model").value = state.settings.missing_model;
+  byId("standard").value = state.settings.standard;
   byId("ollama-setting").hidden = state.settings.missing_model === "vit5"
     && state.settings.spell_model !== "ollama";
   assignText("model-message", state.settings.model_message);
@@ -383,6 +391,7 @@ function render(state) {
       ? `Đã lưu ${corrected} cặp sửa và ${accepted} từ hoặc cụm từ đúng.`
       : "Tự lưu các cặp sửa và các từ bạn xác nhận đúng.");
   renderRows();
+  window.loadFormat?.(state.format_version);
 }
 
 // H?i Python theo phi?n b?n tr?ng th?i ?? tr?nh t?i l?i d? li?u kh?ng ??i.
@@ -423,7 +432,7 @@ function attach() {
     };
   }
   // G?i thay ??i c?i ??t sang Python v? tr? giao di?n v? tr?ng th?i c? khi c? l?i.
-  for (const key of ["ocr", "pin", "model", "spell_model", "missing_model", "dark_mode"]) {
+  for (const key of ["ocr", "pin", "model", "spell_model", "missing_model", "dark_mode", "dictionary_rules", "layout_check", "standard"]) {
     byId(key).onchange = async event => {
       try {
         await api().options({ [key]: event.target.type === "checkbox" ? event.target.checked : event.target.value });

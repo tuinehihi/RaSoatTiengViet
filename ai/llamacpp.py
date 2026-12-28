@@ -11,7 +11,7 @@ Cấu hình / Configuration:
   RSV_LLAMACPP_ARGS    tham số thêm; có "-ngl" thì bỏ chế độ tự chọn GPU/CPU / extra args; "-ngl" overrides GPU/CPU auto
 """
 from pathlib import Path
-from threading import Lock
+from threading import BoundedSemaphore, Lock
 from urllib.request import ProxyHandler, Request, build_opener
 import atexit
 import json
@@ -73,6 +73,7 @@ class LlamaServer:
         self.model = None
         self.port = None
         self.device = None
+        self.slots = BoundedSemaphore(1)
 
     def _call(self, path, payload=None, timeout=10):
         data = None if payload is None else json.dumps(payload, ensure_ascii=False).encode("utf-8")
@@ -95,7 +96,8 @@ class LlamaServer:
             if any(arg in extra for arg in ("-ngl", "--gpu-layers", "--n-gpu-layers")):
                 attempts = [("custom", [])]
             elif gpu_available():
-                attempts = [("gpu", ["-ngl", "99"]), ("cpu", ["-ngl", "0"])]
+                # GPU chạy 2 yêu cầu cùng lúc, chung 8192 token / The GPU serves 2 requests sharing the 8192-token context.
+                attempts = [("gpu", ["-ngl", "99", "-np", "2", "-kvu"]), ("cpu", ["-ngl", "0"])]
             else:
                 attempts = [("cpu", ["-ngl", "0"])]
             for device, layers in attempts:
@@ -103,6 +105,7 @@ class LlamaServer:
                     self._start_locked(model, path, [*layers, *extra], gpu=device != "cpu")
                     LOG.info("LLAMACPP_DEVICE model=%s device=%s", model, device)
                     self.device = device
+                    self.slots = BoundedSemaphore(2 if device == "gpu" else 1)
                     return
                 except RuntimeError as exc:
                     error = exc
@@ -157,7 +160,9 @@ class LlamaServer:
         }
         if isinstance(payload.get("format"), dict):
             request["response_format"] = {"type": "json_schema", "json_schema": {"schema": payload["format"]}}
-        answer = self._call("/v1/chat/completions", request, timeout=timeout)
+        # Chờ ngoài thời hạn của yêu cầu / Queue outside the request timeout.
+        with self.slots:
+            answer = self._call("/v1/chat/completions", request, timeout=timeout)
         choice = answer["choices"][0]
         return {"response": choice["message"]["content"], "done": True,
                 "done_reason": "length" if choice.get("finish_reason") == "length" else "stop"}

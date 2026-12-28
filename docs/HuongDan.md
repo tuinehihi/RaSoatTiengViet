@@ -59,3 +59,9 @@ Câu đề xuất tô vàng những từ được sửa hoặc thêm. Với từ
 
 Các số liệu công bố trên đây sử dụng những bộ kiểm thử khác nhau.
 
+## Từ điển lỗi thường gặp và kiểm tra trình bày
+
+Hai mục này nằm trong **Cài đặt**, mặc định bật và chạy cả khi chưa có mô hình.
+
+- **Từ điển lỗi thường gặp**: đối chiếu các cặp từ hay viết sai. Cặp dễ nhầm chỉ chạy cùng mô hình chính tả và có thể mang nhãn "Chưa kiểm định ngữ cảnh".
+- **Kiểm tra trình bày**: dấu câu, dấu cách và viết hoa đầu câu. Không áp dụng cho PDF. Từ 4 dấu cách liền nhau trở lên được xem là căn chỉnh cố ý.

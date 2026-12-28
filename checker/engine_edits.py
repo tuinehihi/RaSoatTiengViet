@@ -126,6 +126,8 @@ def correction_preview(excerpt, edit):
         spans = added_word_spans(edit.original, edit.suggestion)
     elif edit.kind == "thua_tu":
         spans = added_word_spans(edit.suggestion, edit.original)
+    elif edit.kind == "trinh_bay":
+        spans = ((0, len(edit.suggestion)),)  # dấu câu không phải từ / punctuation is not a word token
     else:
         original = re.findall(r"\w+", edit.original)
         suggestion = list(re.finditer(r"\w+", edit.suggestion))

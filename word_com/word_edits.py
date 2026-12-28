@@ -1,5 +1,6 @@
 """Apply only reviewed, non-overlapping edits to verified Word ranges."""
 from collections import defaultdict
+import re
 from unicodedata import normalize
 
 from word_com.word_access import source_document, same_identity, word_com
@@ -20,7 +21,7 @@ def edit_groups(document, rows, applied, files):
         text = parts.get(key)
         start, old, new = row["anchor"], row["original"], row["suggestion"]
         if (not row["can_navigate"] or not number or (files and not path) or not text
-                or not old or old == new or start < 0 or text[start:start+len(old)] != old
+                or not old or (old == new and row["kind"] != "trinh_bay") or start < 0 or text[start:start+len(old)] != old
                 or any(ord(c) < 32 for c in new)):
             continue
         offset = start
@@ -40,6 +41,13 @@ def edit_groups(document, rows, applied, files):
 
 def _replacement_span(raw, old, new):
     """Map a normalized change back to UTF-16 without rewriting retained breaks."""
+    if old == new:
+        # Hai vế giống nhau nghĩa là chỉ bỏ dấu cách thừa / Equal sides mean: drop the extra spaces only.
+        run = re.search(r"[ \u00a0]{2,}", raw)
+        if run is None or normalize_with_map(raw)[0] != old:
+            return None
+        start = width(raw[:run.start()])
+        return start, start + width(run.group()), " "
     if normalize("NFC", raw) == old:
         return 0, width(raw), new
     # Only accept spacing differences, never tabs, fields or structural marks.

@@ -64,7 +64,7 @@ Nếu đóng gói EXE, cần build lại và bổ sung các file Python mới v�
 |---|---|---|
 | RSV_DEVICE | cpu | cpu/cuda/auto; cuda/auto thử CUDA với model PyTorch nếu sẵn có, Nôm vẫn CPU |
 | RSV_CPU_THREADS | min(4, max(1, logical cores // 2)) | 1–32 mỗi worker; tránh quá nhiều luồng khi hai model chạy |
-| RSV_LOCAL_BATCH | 2 | 1–8, số segment mỗi lô local và tối đa mẫu/microbatch |
+| RSV_LOCAL_BATCH | 4 | 1–8, số segment mỗi lô local và tối đa mẫu/microbatch |
 | RSV_TOKEN_BUDGET | 1024 | 128–4096, ngân sách token input có padding cho microbatch; một mẫu đơn lớn vẫn xử lý nếu trong giới hạn model |
 | RSV_PREFETCH | 1 | 0 tắt tiền nạp, 1 bật khi local CPU |
 | RSV_IDLE_SECONDS | 45 | 5–600, thời gian model rảnh trước giải phóng |
@@ -76,7 +76,7 @@ Máy văn phòng không GPU hoặc VRAM thấp, nên bắt đầu:
 ```powershell
 $env:RSV_DEVICE='cpu'
 $env:RSV_CPU_THREADS='2'
-$env:RSV_LOCAL_BATCH='2'
+$env:RSV_LOCAL_BATCH='4'
 $env:RSV_TOKEN_BUDGET='1024'
 $env:RSV_PREFETCH='1'
 $env:RSV_OLLAMA_PARALLEL='1'

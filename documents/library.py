@@ -12,6 +12,8 @@ from documents.sources import Document, clean, read_file
 
 
 SUPPORTED = {".docx", ".docm", ".doc", ".pdf"}
+# Bản sao thể thức do chương trình tạo, bỏ qua khi quét thư mục / Copies made by the formatting fixer.
+FIXED_COPY = re.compile(r"_hieuchinh(_\d+)?$", re.IGNORECASE)
 
 
 class FileSelection:
@@ -29,7 +31,7 @@ class FileSelection:
         candidates = self.folder.rglob("*") if self.folder else self.paths
         return sorted(
             (path for path in candidates if path.suffix.lower() in SUPPORTED
-             and not path.name.startswith("~$") and (not self.folder or path.is_file())),
+             and not path.name.startswith("~$") and (not self.folder or path.is_file() and not FIXED_COPY.search(path.stem))),
             key=lambda path: str(path).casefold(),
         )
 

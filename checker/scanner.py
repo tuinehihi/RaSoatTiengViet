@@ -6,9 +6,11 @@ import re
 from time import monotonic
 from language.grammar_checks import POLICY_VERSION, LOG, context_hints
 from word_com.word_mapping import verified_offset
+from language.text_rules import dictionary_edits
 from language.language_quality import canonical_grammar, edit_identity, rule_candidates, review_window
 from checker.scan_pipeline import batches, prefetch, ScanStats
 from checker.runtime_options import options
+from ai.llamacpp import is_llamacpp
 
 class Scanner:
     def __init__(self):
@@ -52,7 +54,7 @@ class Scanner:
         return [results[sentence] for sentence in sentences]
 
     def scan(self, document, model, cancelled, publish, glossary=(), accepted=(), *,
-             missing_only=False, spelling_only=False, corrector=None, priority=(), spelling_reviewer=None):
+             missing_only=False, spelling_only=False, corrector=None, priority=(), spelling_reviewer=None, dictionary=False):
         """Review batches and cache validated model edits."""
         from checker import engine as E
         if cancelled.is_set():
@@ -77,7 +79,7 @@ class Scanner:
         parent_sets = defaultdict(set)
         for part in parts:
             parent_sets[part.text].add(parents[(part.filepath, part.location, part.paragraph)])
-        keys = {text: (POLICY_VERSION, options().strict_spelling, model, missing_only, spelling_only, spelling_reviewer, text, hints[text], keep[text], contexts[text],
+        keys = {text: (POLICY_VERSION, options().strict_spelling, model, missing_only, spelling_only, spelling_reviewer, dictionary, text, hints[text], keep[text], contexts[text],
                        tuple(sorted(parent_sets[text])))
                 for text in texts}
         results = {text: self.cache[key] for text, key in keys.items() if key in self.cache}
@@ -243,15 +245,26 @@ class Scanner:
                 scanned = E.scan_batch(model, batch, hints, keep, contexts=contexts, expand=False)
             if not spelling_only and (missing_only or corrector is None):
                 scanned = [tuple(edits)+tuple(rule_candidates(text, E.Edit)) for text, edits in zip(batch, scanned, strict=True)]
+            if dictionary and not missing_only:
+                # Cặp dễ nhầm đi qua cùng bước kiểm định với mô hình; vùng mô hình đã sửa thì nhường mô hình.
+                # Ambiguous pairs share the model's review step and yield wherever the model already proposed an edit.
+                scanned = [tuple(edits)+tuple(
+                    pair for pair in dictionary_edits(text, E.Edit, "context")
+                    if not any(edit.start < pair.start+len(pair.original) and pair.start < edit.start+len(edit.original)
+                               for edit in edits)) for text, edits in zip(batch, scanned, strict=True)]
             stats.detect_seconds += monotonic()-started
             return scanned, (not corrector or self.last_sentence_complete)
 
         report(0)
         processed = 0
         last_report = None
-        groups = batches(pending, config.local_batch if corrector else 6)
+        # Mỗi tiến trình nhận đủ một lô / Give every worker process one full microbatch.
+        count = config.local_batch*config.scan_parallel if corrector else 6
+        groups = batches(pending, count, 350*count if corrector else 1350)
         for batch, output in prefetch(groups, detect, cancelled,
-                                       enabled=bool(corrector and config.prefetch and config.device == "cpu")):
+                                       enabled=bool(config.prefetch and (config.device == "cpu" if corrector
+                                                                         else is_llamacpp(model))),
+                                       workers=1 if corrector else 2):
             if cancelled.is_set() or output is None:
                 break
             scanned, complete = output

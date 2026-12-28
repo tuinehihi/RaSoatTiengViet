@@ -11,8 +11,10 @@
     <title>Rà soát tiếng Việt</title>
     <link rel="stylesheet" href="styles.css" />
     <link rel="stylesheet" href="updater.css" />
+    <link rel="stylesheet" href="format.css" />
     <script src="ui.js" defer></script>
     <script src="updater.js" defer></script>
+    <script src="format.js" defer></script>
   </head>
   <body>
     <!-- Thanh ??u c?a s? v? n?t m? c?i ??t. -->
@@ -32,6 +34,16 @@
       <!-- Ch?n ngu?n v?n b?n v? theo d?i tr?ng th?i l??t r?. -->
       <section class="workspace" aria-labelledby="workspace-title">
         <h1 id="workspace-title">Kiểm tra văn bản</h1>
+        <!-- Chuẩn thể thức do người dùng chọn / The user picks the formatting standard. -->
+        <div class="standard-setting">
+          <label for="standard">Loại văn bản</label>
+          <select id="standard">
+            <option value="nd30">Hành chính (NĐ 30/2020)</option>
+            <option value="tt68">Quân đội (TT 68/2023)</option>
+            <option value="hd05">Đảng (HD 05-HD/VPTW)</option>
+            <option value="qd207">Mặt trận (QĐ 207)</option>
+          </select>
+        </div>
         <div class="source-actions">
           <button id="follow" class="button primary" type="button">
             Theo dõi Word
@@ -57,6 +69,8 @@
         </div>
         <p id="notes" class="notes" hidden></p>
         <p id="ai-status" class="notes" hidden></p>
+        <!-- Tình trạng rà thể thức / Formatting review status. -->
+        <p id="format-status" class="notes" hidden></p>
         <p id="word-feedback" class="notes" role="status" aria-live="polite" aria-atomic="true" hidden></p>
       </section>
 
@@ -71,10 +85,19 @@
             <option value="chinh_ta">Chính tả</option>
             <option value="thieu_tu">Thiếu từ</option>
             <option value="thua_tu">Thừa từ</option>
+            <option value="trinh_bay">Trình bày</option>
+            <option value="the_thuc">Thể thức</option>
           </select>
         </div>
         <p id="apply-feedback" class="notes" role="status" hidden></p>
-        <ul id="issue-list" class="issue-list"></ul>
+        <!-- Lỗi thể thức sửa trên bản sao nên có nút riêng / Formatting is fixed on a copy, hence its own buttons. -->
+        <div class="format-actions">
+          <button id="format-all" class="button outline" type="button" hidden>Sửa hết thể thức</button>
+          <button id="format-undo" class="button text" type="button" hidden>Hoàn tác thể thức</button>
+        </div>
+        <p id="format-feedback" class="notes" role="status" hidden></p>
+        <ul id="format-list" class="issue-list" aria-label="Đề xuất thể thức" hidden></ul>
+        <ul id="issue-list" class="issue-list" aria-label="Đề xuất câu chữ"></ul>
         <div id="empty" class="empty">
           <span class="empty-icon" aria-hidden="true">✓</span>
           <p id="empty-text">Đề xuất sửa sẽ xuất hiện ở đây.</p>
@@ -155,6 +178,21 @@
           ><small>Giữ cửa sổ rà soát phía trên Word.</small></span
         >
         <input id="pin" type="checkbox" role="switch" />
+      </label>
+      <!-- Quy tắc không cần mô hình / Checks that need no model. -->
+      <label class="setting-row">
+        <span
+          ><strong>Từ điển lỗi thường gặp</strong
+          ><small>Đối chiếu các cặp từ hay viết sai, chạy cả khi chưa có mô hình.</small></span
+        >
+        <input id="dictionary_rules" type="checkbox" role="switch" />
+      </label>
+      <label class="setting-row">
+        <span
+          ><strong>Kiểm tra trình bày</strong
+          ><small>Dấu câu, dấu cách thừa hoặc thiếu và viết hoa đầu câu.</small></span
+        >
+        <input id="layout_check" type="checkbox" role="switch" />
       </label>
       <label class="setting-row">
         <strong>Giao diện tối</strong>

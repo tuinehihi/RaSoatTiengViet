@@ -4,3 +4,4 @@ pywin32==312
 pypdfium2==5.15.2
 Pillow==13.0.0
 pywebview==6.2.1
+lxml==6.2.1

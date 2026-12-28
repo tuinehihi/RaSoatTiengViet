@@ -22,7 +22,8 @@ analysis = Analysis(
     pathex=[str(root)],
     binaries=preview_binaries,
     datas=[(str(root / "ui" / name), "ui") for name in
-           ("index.html", "styles.css", "ui.js", "updater.css", "updater.js", "logo.png")] + [
+           ("index.html", "styles.css", "ui.js", "updater.css", "updater.js", "format.css", "format.js", "logo.png")] + [
+           *[(str(path), "rules") for path in sorted((root / "rules").glob("*.json"))],
            (str(icon), "assets"), (str(root / "data"), "data"),
            *[(str(root / name), str(Path(name).parent)) for name in worker_files],
            (str(root / "updater" / "apply_update.ps1"), "updater"),

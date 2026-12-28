@@ -332,6 +332,10 @@ select {
   color: var(--danger);
   font-weight: 600;
 }
+.kind.layout {
+  background: var(--soft);
+  color: var(--accent);
+}
 .kind.missing {
   background: var(--amber-soft);
   color: var(--amber);

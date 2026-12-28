@@ -77,8 +77,13 @@ class ParallelTests(unittest.TestCase):
             parallel = ParallelCorrector(".", "w", 3)
         texts = [f"câu {index}" for index in range(7)]
         self.assertEqual(parallel.correct("nom", texts, Event()), [text.upper() for text in texts])
-        self.assertEqual([len(worker.calls[0]) for worker in parallel.workers], [3, 3, 1])
+        self.assertEqual([len(worker.calls[0]) for worker in parallel.workers], [3, 2, 2])
         self.assertEqual(parallel.last_limits["output_limit"], 3)
+        # Câu dài chia đều cho các tiến trình / Long sentences are spread over the workers.
+        long = ["a" * 90, "b" * 80, "c", "d"]
+        parallel.workers = parallel.workers[:2]
+        self.assertEqual(parallel.correct("nom", long, Event()), [text.upper() for text in long])
+        self.assertEqual([worker.calls[-1][0][0] for worker in parallel.workers], ["a", "b"])
 
 
 class PrefilterTests(unittest.TestCase):

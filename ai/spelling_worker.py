@@ -126,9 +126,9 @@ def load(backend, path):
 
         tokenizer = AutoTokenizer.from_pretrained(path, local_files_only=True)
         model = AutoModelForSeq2SeqLM.from_pretrained(path, local_files_only=True, use_safetensors=True).eval()
-        prefix, beams = ("" if backend == "vit5" else "sửa câu: "), 4
+        prefix, beams = ("" if backend == "vit5" else "sửa câu: "), 1  # ProtonX: beam 1 cho kết quả như beam 4 / same output as 4 beams
         if backend == "vit5":
-            max_input = 512
+            max_input, beams = 512, 4
 
     # Keep ONNX on CPU; CUDA is explicit opt-in for PyTorch models.
     device = "cpu"

@@ -2,7 +2,7 @@
 import json
 from threading import Event, Thread
 from time import monotonic
-from checker.engine import DEFAULT_MODEL, OllamaUnavailable, local_models, relocate_edits, segments
+from checker.engine import DEFAULT_MODEL, Edit, OllamaUnavailable, local_models, relocate_edits, segments
 from documents.library import correction_candidate, match_corrections
 from documents.sources import word_file_locations, word_issue_locations
 from word_com.word_runtime import log_error
@@ -10,6 +10,8 @@ from ai.spelling import SPELL_MODELS, VIT5_LABEL, VIT5_MODEL
 from app_session.issue_rows import make_row, model_issue_key, row_key
 from app_session.layout_pipeline import queue_layout
 from language.language_quality import resolve_conflicts
+from language.text_rules import merge_rules, rule_rows
+from standards.profile_loader import PROFILE_IDS
 
 
 class SessionAI:
@@ -80,12 +82,12 @@ class SessionAI:
         """Merge model results and publish stable issue IDs."""
         dismissed = self.dismissed.get(document.identity, ())
         order = {(part.filepath,part.location,part.paragraph): index for index, part in enumerate(document.parts)}
+        rows = resolve_conflicts([item for source in ("spelling", "ollama") for item in self.model_rows.get(source, ())])
         rows = sorted(
-            (item for source in ("spelling", "ollama") for item in self.model_rows.get(source, ())),
+            merge_rules(rows, self.model_rows.get("rules", ())),
             key=lambda item: (order.get((item[0].filepath,item[0].location,item[0].paragraph),len(order)),
                               item[0].offset+(item[1].start or 0)),
         )
-        rows = resolve_conflicts(rows)
         visible = {}
         candidates = set()
         for part, edit in rows:
@@ -137,6 +139,22 @@ class SessionAI:
                 completion = f"{VIT5_LABEL} đã rà thiếu/thừa từ (chỉ hiện mẫu lỗi chắc chắn, không kiểm định LLM)" if using_vit5 else ""
                 self.model_progress[stage] = (False, f"{label} đang xử lý", "")
                 self.update_progress()
+                use_dictionary, use_layout = self.dictionary_rules, self.layout_check
+
+            # Quy tắc không cần mô hình nên hiện trước và vẫn có khi mô hình lỗi.
+            # Rules need no model, so they show first and survive a model failure.
+            if not spelling:
+                try:
+                    found = rule_rows(document, Edit, use_dictionary, use_layout)
+                except Exception as exc:
+                    log_error("TEXT_RULES_FAILED", exc)
+                    found = []
+                with self.wake:
+                    if cancel.is_set():
+                        continue
+                    self.model_rows["rules"] = found
+                    self.refresh_context(document)
+                    self.changed()
 
 
             # Publish AI results immediately; layout is asynchronous and snapshot-bound.
@@ -165,6 +183,8 @@ class SessionAI:
                 with self.wake:
                     accepted = tuple(sorted(self.accepted_terms))
                 options = {"priority": priority} if priority else {}
+                if use_dictionary:
+                    options["dictionary"] = True
                 if local_spelling:
                     self.spell_scanner.scan(document, model, cancel, publish, glossary, accepted, corrector=self.corrector,
                                             spelling_reviewer=reviewer, **options)
@@ -203,7 +223,7 @@ class SessionAI:
     def options(self, values):
         """Apply and persist user settings."""
         with self.wake:
-            previous = self.model, self.spell_model, self.missing_model
+            previous = self.model, self.spell_model, self.missing_model, self.dictionary_rules, self.layout_check
             if values.get("model") in self.models:
                 self.model = values["model"]
             spell = values.get("spell_model")
@@ -212,16 +232,24 @@ class SessionAI:
             settings = {"spell_model": spell if spell in SPELL_MODELS else self.spell_model,
                         "missing_model": missing if missing in ("auto", VIT5_MODEL) else self.missing_model,
                         "dark_mode": dark_mode if isinstance(dark_mode, bool) else self.dark_mode}
-            saved = (self.spell_model, self.missing_model, self.dark_mode)
+            saved = (self.spell_model, self.missing_model, self.dark_mode, self.dictionary_rules, self.layout_check,
+                     self.standard)
+            for name in ("dictionary_rules", "layout_check"):
+                settings[name] = values[name] if isinstance(values.get(name), bool) else getattr(self, name)
+            settings["standard"] = values["standard"] if values.get("standard") in PROFILE_IDS else self.standard
             if tuple(settings.values()) != saved:
                 self.settings_path.write_text(json.dumps(settings), encoding="utf-8")
                 self.spell_model = settings["spell_model"]
                 self.missing_model = settings["missing_model"]
                 self.dark_mode = settings["dark_mode"]
+                self.dictionary_rules = settings["dictionary_rules"]
+                self.layout_check = settings["layout_check"]
+                self.standard = settings["standard"]
             self.pin = bool(values.get("pin", self.pin))
             if "ocr" in values and bool(values["ocr"]) != self.ocr:
                 self.ocr = bool(values["ocr"])
-            if previous != (self.model, self.spell_model, self.missing_model) and self.mode:
+            if previous != (self.model, self.spell_model, self.missing_model,
+                            self.dictionary_rules, self.layout_check) and self.mode:
                 self.schedule_ai()
             self.changed()
 

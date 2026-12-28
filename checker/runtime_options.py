@@ -27,7 +27,7 @@ def options():
     cores = os.cpu_count() or 1
     device = os.environ.get('RSV_DEVICE', 'cpu').lower()
     return Options(integer('RSV_CPU_THREADS', min(4,max(1,cores//2)),1,32),
-                   integer('RSV_LOCAL_BATCH',2,1,8),
+                   integer('RSV_LOCAL_BATCH',4,1,8),
                    os.environ.get('RSV_PREFETCH','1') != '0',
                    device if device in ('cpu','cuda','auto') else 'cpu',
                    integer('RSV_IDLE_SECONDS',45,5,600),

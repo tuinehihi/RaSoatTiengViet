@@ -193,10 +193,11 @@ class ParallelCorrector:
             result = self.workers[0].correct(model, texts, cancelled)
             self.last_limits = self.workers[0].last_limits
             return result
-        # Chia liên tiếp để giữ thứ tự / Contiguous chunks keep the order.
+        # Chia xen kẽ theo độ dài để các tiến trình xong cùng lúc / Deal by length so workers finish together.
         count = min(len(self.workers), len(texts))
-        size = -(-len(texts) // count)
-        chunks = [texts[start:start + size] for start in range(0, len(texts), size)]
+        order = sorted(range(len(texts)), key=lambda i: -len(texts[i]))
+        shares = [order[start::count] for start in range(count)]
+        chunks = [[texts[i] for i in share] for share in shares]
         with ThreadPoolExecutor(len(chunks)) as pool:
             parts = list(pool.map(lambda pair: pair[0].correct(model, pair[1], cancelled),
                                   zip(self.workers, chunks)))
@@ -204,7 +205,8 @@ class ParallelCorrector:
                             for key in ("input_limit", "output_limit")}
         if any(part is None for part in parts):
             return None
-        return [text for part in parts for text in part]
+        merged = dict(pair for share, part in zip(shares, parts) for pair in zip(share, part, strict=True))
+        return [merged[i] for i in range(len(texts))]
 
     def release(self):
         for worker in self.workers:

@@ -1,0 +1,36 @@
+/* Ô chọn loại văn bản và thẻ thể thức / Standard picker and formatting cards. */
+.standard-setting {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+  margin-top: 12px;
+}
+.standard-setting label {
+  font-weight: 600;
+}
+.standard-setting select {
+  flex: 1 1 180px;
+}
+.format-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.format-actions .button,
+.format-places .button {
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: 13px;
+}
+#format-list {
+  margin-top: 10px;
+}
+#format-list:not([hidden]) + #issue-list:not(:empty) {
+  margin-top: 12px;
+}
+.format-places {
+  margin: 6px 0 0;
+  padding-left: 18px;
+  overflow-wrap: anywhere;
+}
