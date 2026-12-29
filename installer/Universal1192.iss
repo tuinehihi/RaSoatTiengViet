@@ -1,4 +1,4 @@
-﻿#define Version "1.1.9.2"
+﻿#define Version "1.2.0"
 #define ExeName "RaSoatTiengViet.exe"
 
 [Setup]

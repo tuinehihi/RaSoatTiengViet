@@ -1,4 +1,4 @@
-"""Run python tools/build_patch1192.py PATH_TO_ISCC with v1.1.8 and v1.1.9.2 assets in dist/release."""
+"""Run python tools/build_patch1192.py PATH_TO_ISCC with v1.1.8 and v1.2.0 assets in dist/release."""
 import hashlib
 import json
 from pathlib import Path
@@ -10,7 +10,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 RELEASE = ROOT / "dist/release"
-OUTPUT = RELEASE / "v1.1.9.2"
+OUTPUT = RELEASE / "v1.2.0"
 
 
 def verify(path, item):
@@ -22,7 +22,7 @@ def verify(path, item):
 def build():
     (ROOT / "build").mkdir(exist_ok=True)
     manifest = json.loads((OUTPUT / "manifest-v2.json").read_text(encoding="utf8"))
-    if manifest["version"] != "1.1.9.2":
+    if manifest["version"] != "1.2.0":
         raise ValueError("Wrong release")
     for item in manifest["components"].values():
         if item["kind"] == "file":

@@ -19,6 +19,15 @@ Bấm **Áp dụng** để sửa một vị trí trong Word. **Áp dụng tất 
 
 Kiểm tra kết quả trong Word, dùng **Ctrl+Z** để hoàn tác hoặc **Ctrl+S** để lưu từng tài liệu. Ứng dụng không tự lưu. Khi dùng **Nạp tệp** hoặc **Nạp thư mục**, kết quả rà dựa trên bản đã lưu.
 
+## Rà soát thể thức
+
+Chọn **Loại văn bản** trước khi rà. Ứng dụng kiểm tra thể thức cùng lúc với chính tả và hiện kết quả trong mục **Đề xuất** với nhãn **Thể thức**. Chỉ rà được tệp `.docx` và `.docm` đã lưu; tệp `.doc` cần lưu lại thành `.docx`.
+
+- **Hành chính (NĐ 30/2020):** bộ quy tắc đang chờ duyệt. Kết quả ghi **chưa xác minh**, chỉ để tham khảo và chưa có nút sửa.
+- **Quân đội, Đảng, Mặt trận:** chưa có bộ quy tắc nên chưa rà được thể thức. Chính tả vẫn rà như thường.
+
+Khi bộ quy tắc đã được duyệt, **Áp dụng** trên thẻ thể thức lưu ra bản sao `<tên>_hieuchinh.docx` và giữ nguyên tệp gốc. Số trang có thể đổi, hãy xem lại bố cục và mục lục.
+
 ## Cập nhật ứng dụng
 
 Khi mở ứng dụng có mạng hoặc khi kết nối trở lại, ứng dụng kiểm tra GitHub Releases. Chọn **Xem cập nhật** để đọc thông tin phiên bản mới hoặc **Để sau** để ẩn thông báo trong phiên này. Bạn cũng có thể vào **Cài đặt → Cập nhật → Kiểm tra**. Bản EXE chỉ tải và cài sau khi bạn xác nhận.

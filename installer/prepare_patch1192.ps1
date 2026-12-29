@@ -13,7 +13,8 @@ function Test-OldRelease {
         'eca850db71f850d9c7ce56c2cb6ddd49cf152bd0e3937a0dda7a1e90db0fe674',
         'a2cb0825c322bb0aa410215bd891680159b5ca5444ca9990d90d7756db64b74d',
         '20fd84b3b1458bd741e79371753f78a93380c74395566c0bedbdbf5655daf344',
-        '6c8e20d5c4e64182dcd5f2ab7fe874c1416473b7047eeeae22fa4112a94131ed'
+        '6c8e20d5c4e64182dcd5f2ab7fe874c1416473b7047eeeae22fa4112a94131ed',
+        '36baa58b00f6ffed3bdc595fb4e2ec877e8028e9be576c3dd259eba7bedb0dfc'
     )) { return $true }
     # Pre-updater packages have no published hashes. Inspect their PyInstaller
     # resource table without running the old executable.
